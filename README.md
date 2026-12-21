@@ -136,4 +136,4 @@ Local copies of insurer marks used for identification. Trademarks belong to thei
 
 ## Solar orbit hero
 
-The four icons share a single 14-second circular animation. Each has a reverse rotation to keep it upright. The animation runs independently of WebGL. The centre shield has a fixed 3D pose with pointer lighting and an image fallback. The orbit pauses by default for reduced motion and can be played or paused with the adjacent button.
+The four glass icons follow a continuously rotating 3D plane with a 14-second period. An inverse rotation keeps each symbol upright. Perspective makes the near icons larger and the far ones smaller. The orbit has no on-screen controls. It runs independently of WebGL so it works with the fallback shield too. The system reduced-motion preference disables movement. The central WebGL shield stays fixed with pointer lighting.

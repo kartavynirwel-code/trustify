@@ -36,14 +36,14 @@ export default function Hero() {
   return (
     <div className="art">
       <div className="corona" />
-      <div className="shadowbase" />
+
       <div className="shield" aria-hidden="true">
         {(!active || !ready) && (
           <img draggable={false} src="/shield.webp" alt="" />
         )}
         {active && <Scene done={show} />}
       </div>
-      <OrbitSystem key={String(reduced)} reduced={reduced} />
+      <OrbitSystem reduced={reduced} />
     </div>
   );
 }

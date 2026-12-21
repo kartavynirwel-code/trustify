@@ -1,11 +1,13 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  ArrowDown,
   ArrowUpRight,
   RefreshCw,
   ShieldCheck,
   Headset,
 } from "lucide-react";
+import Directory from "./partners/Directory";
 import Services from "@/components/Services";
 import Hero from "@/components/Hero";
 import Waves from "@/components/Waves";
@@ -47,9 +49,9 @@ export default function Home() {
             <small>Choose your cover</small>
             <h2>What would you like to protect?</h2>
           </div>
-          <Link className="more" href="/partners">
-            Our 19 partners <ArrowUpRight size={18} />
-          </Link>
+          <a className="more" href="#partners">
+            Our 19 partners <ArrowDown size={18} />
+          </a>
         </div>
         <Services />
       </section>
@@ -83,6 +85,25 @@ export default function Home() {
             <ArrowUpRight className="corner" />
           </Link>
         ))}
+      </section>
+      <section
+        id="partners"
+        className="wrap home-network"
+        aria-labelledby="network-heading"
+      >
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <small>Our network</small>
+            <h2 id="network-heading">Insurance partners</h2>
+          </div>
+          <Link
+            className="inline-flex items-center gap-2 font-bold text-[#6cffe2]"
+            href="/partners"
+          >
+            Open partners page <ArrowUpRight size={18} />
+          </Link>
+        </div>
+        <Directory embedded />
       </section>
     </>
   );

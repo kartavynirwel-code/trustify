@@ -8,7 +8,12 @@ const insurers = partners.map((text, i) => {
   const [name, old] = text.replace(/\)$/, "").split(" (formerly ");
   return { name, old, src: logos[i], key: compact(text) };
 });
-export default function Directory() {
+export default function Directory({
+  embedded = false,
+}: {
+  embedded?: boolean;
+}) {
+  const Heading = embedded ? "h3" : "h2";
   const [query, set] = useState("");
   const rows = insurers.filter((item) => item.key.includes(compact(query)));
   return (
@@ -37,10 +42,15 @@ export default function Directory() {
         {rows.map(({ name, old, src }) => (
           <li className="glass" key={name}>
             <div className="mark">
-              <img alt="" src={"/partners/" + src} draggable={false} />
+              <img
+                alt=""
+                loading={embedded ? "lazy" : "eager"}
+                src={"/partners/" + src}
+                draggable={false}
+              />
             </div>
             <div>
-              <h2>{name}</h2>
+              <Heading>{name}</Heading>
               {old && <p>Formerly {old}</p>}
             </div>
           </li>
