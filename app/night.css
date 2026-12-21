@@ -354,6 +354,7 @@ main .service p {
   container-type: inline-size;
 }
 .art .shield {
+  z-index: 3;
   inset: 11%;
   filter: none;
   pointer-events: none;
