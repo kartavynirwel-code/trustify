@@ -109,3 +109,31 @@ Treat the URL as a bearer credential. It is signed, not encrypted. Only share it
 - Add quotes with unique receipts, amounts in paise, order IDs, expiry and lifecycle state. Save the quote before sending. At present only the token and provider order carry the saved price. A new Save & Send creates a distinct quote. Older links stay valid until expiry and cannot be individually revoked. Add a transactional active-quote check before accepting payments.
 - Add a payment ledger with unique payment IDs and a transactional notification outbox. Deduplicate reminders by policy, expiry date and template. Retry delivery failures with backoff. The current webhook replay cache and login throttling are process-local and can reset or diverge across Vercel instances. Use shared atomic counters and durable deduplication before handling real customer traffic.
 - Turn the sample batch into paginated workers for large lists. Add inbound WhatsApp opt-out processing, notification history, access auditing, backups and retention controls. Test with synthetic data before migrating customers. Live payment support would require a separate reviewed change.
+
+## Partner directory
+
+Local copies of insurer marks used for identification. Trademarks belong to their owners. Confirm current partnerships and brand permissions before public use. Source URLs follow in catalog order.
+
+- [tata.png](https://www.probusinsurance.com/wp-content/uploads/2021/09/TATA-Aig-Insurance.png)
+- [icici.svg](https://assets.coverfox.com/static/img/insurers/partners/icic-lombard.b10305c2f16f.svg)
+- [bajaj.avif](https://www.kabraconsultancy.com/assets/images/partners/bajaj-general-insurance.avif)
+- [digit.png](https://www.probusinsurance.com/wp-content/uploads/2021/09/digit_insurance.png)
+- [ergo.png](https://www.probusinsurance.com/wp-content/uploads/2025/06/Hdfc-Ergo-Insurance-1.png)
+- [generali.png](https://www.probusinsurance.com/wp-content/uploads/2025/09/Future-Generali-Total-Insurance-Solutions-1.png)
+- [care.png](https://www.probusinsurance.com/wp-content/uploads/2021/09/Care-Health-Insurance.png)
+- [newindia.png](https://www.probusinsurance.com/wp-content/uploads/2021/09/new_india_assurance-1.png)
+- [oriental.avif](https://www.kabraconsultancy.com/assets/images/partners/oriental-insurance-company.avif)
+- [national.avif](https://www.kabraconsultancy.com/assets/images/partners/national-insurance.avif)
+- [kiwi.avif](https://www.kabraconsultancy.com/assets/images/partners/kiwi-general-insurance.avif)
+- [liberty.png](https://www.probusinsurance.com/wp-content/uploads/2021/09/Liberty-General-Insurance.png)
+- [zuno.png](https://www.probusinsurance.com/wp-content/uploads/2023/10/zuno-Insurance.png)
+- [united.avif](https://www.kabraconsultancy.com/assets/images/partners/united-india-insurance.avif)
+- [sbi.png](https://www.probusinsurance.com/wp-content/uploads/2022/10/sbi-general.png)
+- [iffco.png](https://www.probusinsurance.com/wp-content/uploads/2021/09/Iffco-Tokio-General-Insurance.png)
+- [shriram.png](https://www.probusinsurance.com/wp-content/uploads/2021/09/Shriram-General-Insurance.png)
+- [indusind.avif](https://www.kabraconsultancy.com/assets/images/partners/indusind-general-insurance.avif)
+- [magma.svg](https://www.magmainsurance.com/documents/5553002/0/Magma+Logo_0424+208X48+px.svg/633a6028-0d82-2e1a-eece-d0a9941e4a86?t=1735814746303)
+
+## Interactive shield
+
+Drag horizontally on the shield, use the left and right controls, or focus it and press the arrow keys. Home and the reset button restore the front view. The WebGL scene supports a full turn. Low-power, reduced-motion and non-WebGL devices use the still shield with a bounded manual tilt. Vertical touch gestures remain available for scrolling.

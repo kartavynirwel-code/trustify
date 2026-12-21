@@ -193,9 +193,6 @@ small {
   overflow: hidden;
   background: radial-gradient(circle at 7% 0%, #dff4ff, transparent 65%), white;
 }
-.service:nth-child(2n) {
-  background: radial-gradient(circle at 7% 0%, #d9f8ec, transparent 65%), white;
-}
 .service .icon {
   background: linear-gradient(135deg, #1b8bdd, #043466);
   color: white;

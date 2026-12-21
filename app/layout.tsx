@@ -3,6 +3,7 @@ import "@fontsource-variable/manrope/index.css";
 import "@fontsource-variable/dm-sans/index.css";
 import "./globals.css";
 import "./cinema.css";
+import "./night.css";
 import Header from "@/components/Header";
 import Link from "next/link";
 export const metadata = {

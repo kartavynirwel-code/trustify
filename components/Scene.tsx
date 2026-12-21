@@ -2,7 +2,10 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, Environment, Lightformer } from "@react-three/drei";
 import { useRef, useEffect } from "react";
 import { Group, Shape, Path } from "three";
-type Props = { done: (b: boolean) => void };
+type Props = {
+  done: (b: boolean) => void;
+  turn: React.RefObject<{ yaw: number; pitch: number; drag: boolean }>;
+};
 function profile(p: Path, k = 1) {
   p.moveTo(0, 1.72 * k);
   p.bezierCurveTo(0.65 * k, 1.38 * k, 1.12 * k, 1.32 * k, 1.48 * k, 1.22 * k);
@@ -54,7 +57,7 @@ const layers: [
   [tick, 1, 0.19, 0.16, 0.046, "#00aa98", 0.53, "#004e47"],
   [tick, 1, 0.36, 0.025, 0.042, "#53ffdc", 0.35, "#00ce94"],
 ];
-function Model({ done }: Props) {
+function Model({ done, turn }: Props) {
   const ref = useRef<Group>(null);
   useEffect(() => {
     const frame = requestAnimationFrame(() => done(true));
@@ -64,14 +67,16 @@ function Model({ done }: Props) {
     if (ref.current) {
       const r = ref.current.rotation,
         t = clock.elapsedTime;
-      r.y +=
-        (-0.42 + Math.sin(t * 0.65) * 0.095 + pointer.x * 0.4 - r.y) *
-        Math.min(1, delta * 4);
-      r.x += (0.075 - pointer.y * 0.28 - r.x) * Math.min(1, delta * 4);
+      const { yaw, pitch, drag } = turn.current;
+      const ease = 1 - Math.exp(-delta * (drag ? 25 : 7));
+      const x = drag ? 0 : pointer.x * 0.23,
+        y = drag ? 0 : pointer.y * 0.18;
+      r.y += (-0.32 + yaw + x + Math.sin(t * 0.8) * 0.19 - r.y) * ease;
+      r.x += (0.075 + pitch - y - r.x) * ease;
     }
   });
   return (
-    <Float speed={1.7} rotationIntensity={0.35} floatIntensity={0.76}>
+    <Float speed={2.2} rotationIntensity={0.35} floatIntensity={1.05}>
       <group ref={ref} rotation={[0.075, -0.42, -0.09]}>
         {layers.map(([shape, k, z, depth, b, color, metal, emissive], i) => (
           <mesh
@@ -121,7 +126,7 @@ function Model({ done }: Props) {
     </Float>
   );
 }
-export default function Scene({ done }: Props) {
+export default function Scene({ done, turn }: Props) {
   return (
     <Canvas
       dpr={[1, 1.6]}
@@ -155,7 +160,7 @@ export default function Scene({ done }: Props) {
       <ambientLight intensity={0.55} />
       <directionalLight position={[-3, 5, 4]} intensity={2.7} />
       <pointLight position={[3, 1, 2]} color="#20e9ff" intensity={25} />
-      <Model done={done} />
+      <Model done={done} turn={turn} />
     </Canvas>
   );
 }

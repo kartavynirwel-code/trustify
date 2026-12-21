@@ -1,7 +1,7 @@
 export const partners = [
   "Tata AIG",
   "ICICI Lombard",
-  "Bajaj Allianz",
+  "Bajaj General Insurance (formerly Bajaj Allianz)",
   "Go Digit",
   "HDFC ERGO",
   "Generali Central (formerly Future Generali)",

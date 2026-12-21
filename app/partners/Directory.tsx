@@ -1,0 +1,59 @@
+"use client";
+import { useState } from "react";
+import { Search, X } from "lucide-react";
+import { partners } from "@/lib/catalog";
+import { logos } from "@/lib/partnerLogos";
+const compact = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
+const insurers = partners.map((text, i) => {
+  const [name, old] = text.replace(/\)$/, "").split(" (formerly ");
+  return { name, old, src: logos[i], key: compact(text) };
+});
+export default function Directory() {
+  const [query, set] = useState("");
+  const rows = insurers.filter((item) => item.key.includes(compact(query)));
+  return (
+    <>
+      <div className="findbar">
+        <div className="finder">
+          <Search size={21} />
+          <input
+            aria-label="Search insurance partners"
+            value={query}
+            placeholder="Search insurer or former name"
+            onChange={(e) => set(e.target.value)}
+            maxLength={100}
+          />
+          {query && (
+            <button onClick={() => set("")} aria-label="Clear search">
+              <X size={21} />
+            </button>
+          )}
+        </div>
+        <span role="status">
+          {rows.length} of {insurers.length} partners
+        </span>
+      </div>
+      <ul className="directory">
+        {rows.map(({ name, old, src }) => (
+          <li className="glass" key={name}>
+            <div className="mark">
+              <img alt="" src={"/partners/" + src} draggable={false} />
+            </div>
+            <div>
+              <h2>{name}</h2>
+              {old && <p>Formerly {old}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {!rows.length && (
+        <div className="glass panel">
+          <p>No matching insurer found. Try a shorter name.</p>
+          <button className="btn alt" onClick={() => set("")}>
+            Show all partners
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
