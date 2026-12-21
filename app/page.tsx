@@ -1,3 +1,4 @@
+import Story from "@/components/Story";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -105,6 +106,7 @@ export default function Home() {
         </div>
         <Directory embedded />
       </section>
+      <Story />
     </>
   );
 }
