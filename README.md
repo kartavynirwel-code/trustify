@@ -134,6 +134,6 @@ Local copies of insurer marks used for identification. Trademarks belong to thei
 - [indusind.avif](https://www.kabraconsultancy.com/assets/images/partners/indusind-general-insurance.avif)
 - [magma.svg](https://www.magmainsurance.com/documents/5553002/0/Magma+Logo_0424+208X48+px.svg/633a6028-0d82-2e1a-eece-d0a9941e4a86?t=1735814746303)
 
-## Interactive shield
+## Solar orbit hero
 
-Drag horizontally on the shield, use the left and right controls, or focus it and press the arrow keys. Home and the reset button restore the front view. The WebGL scene supports a full turn. Low-power, reduced-motion and non-WebGL devices use the still shield with a bounded manual tilt. Vertical touch gestures remain available for scrolling.
+Two inclined paths carry four insurance icons around the central shield automatically. Each orbit takes 23 seconds. The rear arcs pass behind the shield and the front arcs pass over it. Dragging tilts the shield temporarily and releasing returns it to the centre. Arrow keys tilt it and Home resets it. The lightweight orbit animation runs independently of the WebGL model. Reduced motion freezes the orbits and uses a still shield.

@@ -198,21 +198,6 @@ small {
   filter: blur(12px);
   border-radius: 50%;
 }
-.orbit {
-  position: absolute;
-  inset: 19% -2%;
-  border: 1.7px solid white;
-  border-radius: 50%;
-  transform: rotate(-26deg);
-  box-shadow:
-    0 0 9px #ffffff95,
-    inset 0 0 10px #fff8;
-}
-.second {
-  transform: rotate(29deg);
-  inset: 20% -1%;
-  opacity: 0.78;
-}
 .sat {
   position: absolute;
   width: 15%;
@@ -227,28 +212,6 @@ small {
   border: 2px solid white;
   border-radius: 26%;
   color: #0368ae;
-}
-.s0 {
-  left: 3%;
-  top: 18%;
-  rotate: -10deg;
-}
-.s1 {
-  right: 4%;
-  top: 11%;
-  rotate: 9deg;
-  color: #009f79;
-}
-.s2 {
-  left: 6%;
-  bottom: 12%;
-  rotate: 8deg;
-  color: #008969;
-}
-.s3 {
-  right: 1%;
-  bottom: 18%;
-  rotate: -8deg;
 }
 .art i {
   position: absolute;
@@ -549,33 +512,5 @@ button:disabled {
   * {
     transition: none !important;
     animation: none !important;
-  }
-}
-@supports (offset-path: ellipse(46% 44% at 50% 50%)) {
-  .moving .sat {
-    inset: 0 auto auto 0;
-    offset-path: ellipse(46% 44% at 50% 50%);
-    offset-rotate: 0deg;
-    animation: around 88s linear infinite;
-  }
-  .moving .s0 {
-    animation-delay: -52s;
-  }
-  .moving .s1 {
-    animation-delay: -78s;
-  }
-  .moving .s2 {
-    animation-delay: -33s;
-  }
-  .moving .s3 {
-    animation-delay: -9s;
-  }
-  @keyframes around {
-    from {
-      offset-distance: 0%;
-    }
-    to {
-      offset-distance: 100%;
-    }
   }
 }

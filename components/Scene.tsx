@@ -76,7 +76,7 @@ function Model({ done, turn }: Props) {
     }
   });
   return (
-    <Float speed={2.2} rotationIntensity={0.35} floatIntensity={1.05}>
+    <Float speed={2.2} rotationIntensity={0.22} floatIntensity={0.42}>
       <group ref={ref} rotation={[0.075, -0.42, -0.09]}>
         {layers.map(([shape, k, z, depth, b, color, metal, emissive], i) => (
           <mesh

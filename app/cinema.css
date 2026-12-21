@@ -150,18 +150,6 @@ header .btn:hover,
   width: 40%;
   height: 4%;
 }
-.art .orbit {
-  border: 1px solid #4cd9ff8c;
-  box-shadow:
-    0 0 14px #29a4ff40,
-    inset 0 0 15px #29a4ff40;
-  inset: 20% -2%;
-  transform: rotate(-31deg);
-}
-.art .second {
-  transform: rotate(30deg);
-  border-color: #65ffd4af;
-}
 .art .sat {
   background: linear-gradient(145deg, #2475a7d9, #082750bf 56%, #003452db);
   border-radius: 50%;
