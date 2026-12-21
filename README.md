@@ -136,4 +136,4 @@ Local copies of insurer marks used for identification. Trademarks belong to thei
 
 ## Solar orbit hero
 
-Two inclined paths carry four insurance icons around the central shield automatically. Each orbit takes 23 seconds. The rear arcs pass behind the shield and the front arcs pass over it. Dragging tilts the shield temporarily and releasing returns it to the centre. Arrow keys tilt it and Home resets it. The lightweight orbit animation runs independently of the WebGL model. Reduced motion freezes the orbits and uses a still shield.
+The four icons share a single 14-second circular animation. Each has a reverse rotation to keep it upright. The animation runs independently of WebGL. The centre shield has a fixed 3D pose with pointer lighting and an image fallback. The orbit pauses by default for reduced motion and can be played or paused with the adjacent button.

@@ -124,32 +124,6 @@ header .btn:hover,
 .shield img {
   object-fit: contain;
 }
-.shadowbase {
-  background: #28ffeea6;
-  filter: blur(14px);
-  height: 3%;
-  bottom: 4%;
-}
-.art:after,
-.art:before {
-  content: "";
-  position: absolute;
-  bottom: 2%;
-  left: 23%;
-  width: 54%;
-  height: 7%;
-  border-radius: 50%;
-  box-shadow:
-    0 1px 9px #00d5ff,
-    inset 0 1px 7px #31f3ff;
-  border: 1px solid #58e9ff9c;
-}
-.art:after {
-  bottom: 3.5%;
-  left: 30%;
-  width: 40%;
-  height: 4%;
-}
 .art .sat {
   background: linear-gradient(145deg, #2475a7d9, #082750bf 56%, #003452db);
   border-radius: 50%;
@@ -356,7 +330,4 @@ footer {
 }
 .art .sat {
   backdrop-filter: none;
-}
-.art .shield {
-  filter: drop-shadow(0 0 22px #39bfff50);
 }

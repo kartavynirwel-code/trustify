@@ -1,10 +1,9 @@
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, Environment, Lightformer } from "@react-three/drei";
-import { useRef, useEffect } from "react";
-import { Group, Shape, Path } from "three";
+import { Canvas, useThree } from "@react-three/fiber";
+import { Environment, Lightformer } from "@react-three/drei";
+import { useEffect } from "react";
+import { Shape, Path, PointLight } from "three";
 type Props = {
   done: (b: boolean) => void;
-  turn: React.RefObject<{ yaw: number; pitch: number; drag: boolean }>;
 };
 function profile(p: Path, k = 1) {
   p.moveTo(0, 1.72 * k);
@@ -57,80 +56,99 @@ const layers: [
   [tick, 1, 0.19, 0.16, 0.046, "#00aa98", 0.53, "#004e47"],
   [tick, 1, 0.36, 0.025, 0.042, "#53ffdc", 0.35, "#00ce94"],
 ];
-function Model({ done, turn }: Props) {
-  const ref = useRef<Group>(null);
+function Model({ done }: Props) {
+  const { gl, invalidate, scene } = useThree();
   useEffect(() => {
-    const frame = requestAnimationFrame(() => done(true));
-    return () => cancelAnimationFrame(frame);
-  }, [done]);
-  useFrame(({ pointer, clock }, delta) => {
-    if (ref.current) {
-      const r = ref.current.rotation,
-        t = clock.elapsedTime;
-      const { yaw, pitch, drag } = turn.current;
-      const ease = 1 - Math.exp(-delta * (drag ? 25 : 7));
-      const x = drag ? 0 : pointer.x * 0.23,
-        y = drag ? 0 : pointer.y * 0.18;
-      r.y += (-0.32 + yaw + x + Math.sin(t * 0.8) * 0.19 - r.y) * ease;
-      r.x += (0.075 + pitch - y - r.x) * ease;
+    // Keep the geometry fixed. A small highlight follows the pointer without reprojecting the shield.
+    const light = scene.getObjectByName("keyLight") as PointLight;
+    const canvas = gl.domElement;
+    const zone = canvas.closest(".art");
+    function move(event: Event) {
+      const e = event as PointerEvent;
+      if (e.pointerType !== "mouse" || !light) return;
+      const bounds = canvas.getBoundingClientRect();
+      light.position.x =
+        3 +
+        Math.max(
+          -0.6,
+          Math.min(0.6, (e.clientX - bounds.left) / bounds.width - 0.5),
+        );
+      invalidate();
     }
-  });
+    const lost = () => done(false);
+    const restored = () => {
+      invalidate();
+      done(true);
+    };
+    const frame = requestAnimationFrame(() => {
+      invalidate();
+      done(true);
+    });
+    zone?.addEventListener("pointermove", move);
+    canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", restored);
+    return () => {
+      cancelAnimationFrame(frame);
+      zone?.removeEventListener("pointermove", move);
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", restored);
+    };
+  }, [gl, invalidate, scene, done]);
   return (
-    <Float speed={2.2} rotationIntensity={0.22} floatIntensity={0.42}>
-      <group ref={ref} rotation={[0.075, -0.42, -0.09]}>
-        {layers.map(([shape, k, z, depth, b, color, metal, emissive], i) => (
-          <mesh
-            key={i}
-            scale={[k, k, 1]}
-            position={[0, shape === tick ? -0.07 : 0, z]}
-          >
-            <extrudeGeometry
-              args={[
-                shape,
-                {
-                  depth,
-                  bevelThickness: b,
-                  bevelSize: b,
-                  bevelSegments: 6,
-                  curveSegments: 32,
-                },
-              ]}
-            />
-            <meshPhysicalMaterial
-              color={color}
-              roughness={0.19}
-              metalness={metal}
-              onBeforeCompile={(shader) => {
-                // Vary the polished surface normal across the face so the studio reflections move with the pointer.
-                shader.vertexShader =
-                  "varying vec3 panelPos;\n" +
-                  shader.vertexShader.replace(
-                    "#include <begin_vertex>",
-                    "#include <begin_vertex>\npanelPos=position;",
-                  );
-                shader.fragmentShader =
-                  "varying vec3 panelPos;\n" +
-                  shader.fragmentShader.replace(
-                    "#include <normal_fragment_begin>",
-                    "#include <normal_fragment_begin>\nnormal=normalize(normal+vec3(panelPos.x*.33,panelPos.y*.22,0.));",
-                  );
-              }}
-              clearcoat={0.44}
-              clearcoatRoughness={0.11}
-              emissive={emissive}
-              envMapIntensity={1.3}
-            />
-          </mesh>
-        ))}
-      </group>
-    </Float>
+    <group rotation={[0.055, -0.22, -0.04]}>
+      {layers.map(([shape, k, z, depth, b, color, metal, emissive], i) => (
+        <mesh
+          key={i}
+          scale={[k, k, 1]}
+          position={[0, shape === tick ? -0.07 : 0, z]}
+        >
+          <extrudeGeometry
+            args={[
+              shape,
+              {
+                depth,
+                bevelThickness: b,
+                bevelSize: b,
+                bevelSegments: 6,
+                curveSegments: 32,
+              },
+            ]}
+          />
+          <meshPhysicalMaterial
+            color={color}
+            roughness={0.19}
+            metalness={metal}
+            onBeforeCompile={(shader) => {
+              // Vary the polished surface normal across the face so the studio reflections move with the pointer.
+              shader.vertexShader =
+                "varying vec3 panelPos;\n" +
+                shader.vertexShader.replace(
+                  "#include <begin_vertex>",
+                  "#include <begin_vertex>\npanelPos=position;",
+                );
+              shader.fragmentShader =
+                "varying vec3 panelPos;\n" +
+                shader.fragmentShader.replace(
+                  "#include <normal_fragment_begin>",
+                  "#include <normal_fragment_begin>\nnormal=normalize(normal+vec3(panelPos.x*.33,panelPos.y*.22,0.));",
+                );
+            }}
+            clearcoat={0.44}
+            clearcoatRoughness={0.11}
+            emissive={emissive}
+            envMapIntensity={1.3}
+          />
+        </mesh>
+      ))}
+    </group>
   );
 }
-export default function Scene({ done, turn }: Props) {
+export default function Scene({ done }: Props) {
   return (
     <Canvas
+      frameloop="demand"
       dpr={[1, 1.6]}
-      gl={{ alpha: true, antialias: true }}
+      gl={{ alpha: true, antialias: true, preserveDrawingBuffer: true }}
       camera={{ position: [0, 0, 6.5], fov: 37 }}
     >
       <Environment resolution={128}>
@@ -159,8 +177,13 @@ export default function Scene({ done, turn }: Props) {
       </Environment>
       <ambientLight intensity={0.55} />
       <directionalLight position={[-3, 5, 4]} intensity={2.7} />
-      <pointLight position={[3, 1, 2]} color="#20e9ff" intensity={25} />
-      <Model done={done} turn={turn} />
+      <pointLight
+        name="keyLight"
+        position={[3, 1, 2]}
+        color="#20e9ff"
+        intensity={25}
+      />
+      <Model done={done} />
     </Canvas>
   );
 }
