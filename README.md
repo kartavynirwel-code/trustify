@@ -136,4 +136,4 @@ Local copies of insurer marks used for identification. Trademarks belong to thei
 
 ## Solar orbit hero
 
-The four glass icons follow a continuously rotating 3D plane with a 14-second period. An inverse rotation keeps each symbol upright. Perspective makes the near icons larger and the far ones smaller. The orbit has no on-screen controls. It runs independently of WebGL so it works with the fallback shield too. The system reduced-motion preference disables movement. The central WebGL shield stays fixed with pointer lighting.
+The four glass icons follow a continuously rotating 3D plane with a 9-second period. An inverse rotation keeps each symbol upright. Perspective makes the near icons larger and the far ones smaller. The orbit has no on-screen controls. It runs independently of WebGL so it works with the fallback shield too. Reduced motion slows the orbit to 14 seconds and disables secondary effects. CSS starts the orbit before hydration and a shared animation frame clock takes over automatically. The central WebGL shield stays fixed with pointer lighting.

@@ -372,7 +372,7 @@ main .service p {
   pointer-events: none;
 }
 .solar {
-  --period: 14s;
+  --period: 9s;
   --pitch: 46deg;
   --bank: -27deg;
   z-index: 2;
@@ -545,8 +545,21 @@ main .service p {
       rotateZ(calc(-1 * var(--bank)));
   }
 }
-.solar[data-static="true"] :is(.wheel, .billboard, .dust) {
+/* CSS runs from first paint, including before hydration. */
+@media (prefers-reduced-motion: reduce) {
+  .solar {
+    --period: 14s;
+  }
+  .solar:not([data-clock]) .wheel {
+    animation: revolve var(--period) linear infinite !important;
+  }
+  .solar:not([data-clock]) .billboard {
+    animation: face-camera var(--period) linear infinite !important;
+  }
+}
+.solar[data-clock="frame"] :is(.wheel, .billboard) {
   animation: none;
+  will-change: transform;
 }
 @media (max-width: 767px) {
   .hero .art {
