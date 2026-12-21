@@ -1,0 +1,111 @@
+# Trustify
+
+A single Next.js App Router application for Rishab Sareen. The TypeScript project uses Tailwind CSS, Framer Motion, React Three Fiber and drei. Fonts are bundled locally. The supplied WebP was losslessly converted to PNG at the original dimensions. The hero uses an extruded shield, raised check, studio lights, animated orbits and a lazy-loaded WebGL scene. The fallback is a still render of the same model. Reduced motion, data saver, constrained hardware and unavailable WebGL select the static artwork.
+
+## Run locally
+
+Use Node.js 22 LTS or 24 LTS and npm. From the extracted project root, run
+
+```sh
+npm ci
+npm run setup
+npm run dev
+```
+
+Open [Trustify](http://localhost:3000) and [Admin](http://localhost:3000/admin). The setup script creates a private .env.local from .env.example with independent random credentials and refuses to overwrite an existing file. Read ADMIN_PASSWORD in that file. On a manual setup use a strong password of 12–256 characters and independent random secrets of at least 32 characters each for SESSION_SECRET, PAYMENT_LINK_SECRET and CRON_SECRET. Leave both Razorpay keys empty for the offline preview. Restart after changing settings. Use localhost exactly, or configure NEXT_PUBLIC_SITE_URL to match the browser origin. The session cookie requires a secure context.
+
+Run checks with
+
+```sh
+npm test
+npm run build
+npm start
+```
+
+Stop the dev server before starting the production server. The tests use mock responses and exercise Kolkata dates, cron authorization, consent, rate limiting, signed tokens, checkout signatures, paid orders, webhook verification and isolated delivery failures.
+
+## Try the demo
+
+- Visit /, /about, /services, /partners, /renew, /claims, /quote and /contact. Each service opens a short comparison guide. Its price request opens the matching category. Renewal and claims enquiries use separate WhatsApp drafts. The default public phone for Rishab Sareen is +91 93293 47029. Enquiries open a WhatsApp draft with the owner's public number. The visitor must send the draft themselves. Without that number the form prepares copyable text. No enquiry is stored.
+- Sign in at /admin. Nine fictional policy records come through lib/customers.ts. The fixture dates move with the current Asia/Kolkata calendar day. Demo numbers deliberately cannot receive messages. Two policies are eight days away. One opted-in and one opted-out policy are seven days away.
+- Enter a price in rupees on an eligible card. Save & Send issues a seven-day link. The preview includes the customer message and a sample owner alert. Open the link to inspect the policy summary and press Pay to validate it. Without keys the preview stops before checkout. No payment is recorded.
+- Type a one-line announcement and confirm the recipient count. Each opted-in record gets an independent result. Success in demo means a preview only. In live messaging mode it means Meta accepted the request. Delivery is not tracked.
+- DEMO_MODE=true prevents outbound Cloud API messages, including owner notifications. Preview text is also logged server-side. Use fictional data only with demo logging. The authenticated dashboard calculates scheduled previews, and shows immediate send results during the current visit. It has no permanent log. A captured test payment generates its actual demo alert in server logs.
+- To exercise the scheduler locally with the generated environment, run
+
+```sh
+node --env-file=.env.local -e 'fetch(process.env.NEXT_PUBLIC_SITE_URL+"/api/cron/reminders",{headers:{Authorization:"Bearer "+process.env.CRON_SECRET}}).then(r=>r.json()).then(console.log)'
+```
+
+Expect 9 checked, 3 attempted and 0 failed. The endpoint returns aggregate counts only. Each call scans every record. At eight days the owner receives a request to update the price. At seven days a consenting customer gets an expiry reminder. Repeated calls can repeat messages.
+
+## Vercel
+
+1. Import this folder as a private Git repository in Vercel with the Next.js preset, or deploy its root with the Vercel CLI. Keep the lockfile. Never commit .env.local.
+2. Add the variables in .env.example to the appropriate Vercel environment. Use separate generated secrets for production and previews. Set NEXT_PUBLIC_SITE_URL to the canonical HTTPS origin without a path. Set OWNER_NAME to Rishab Sareen and OWNER_WHATSAPP_NUMBER to his **public business** number in +91 format. Only the two NEXT_PUBLIC values are client build configuration. Changing either requires a rebuild. The business number is exposed by the visitor-initiated contact links.
+3. Deploy with DEMO_MODE=true first. Check admin login, messaging previews and test checkout. Vercel schedules the production GET /api/cron/reminders with the Bearer CRON_SECRET header. The vercel.json expression `30 4 * * *` means 04:30 UTC or 10:00 IST daily. Use a plan with adequate cron precision and monitor execution logs and failed counts.
+4. Add a Vercel Firewall rate-limit rule for POST /api/admin, especially when opening the site publicly. The app also limits login to five attempts per ten minutes per IP per running instance. Local development shares a single bucket. Sessions are signed, Secure, HttpOnly, SameSite=Strict and expire after eight hours. Rotate SESSION_SECRET to invalidate all sessions.
+5. Verify contact details, partner relationships, approved copy, customer permissions and applicable business disclosures with the owner before public launch. Never test real messaging against the rolling fixtures. Use fixed dates and controlled recipient numbers first.
+
+## WhatsApp Business Cloud API
+
+Use [Meta WhatsApp Manager](https://business.facebook.com/wa/manage/home/) to connect the sending business number. Set WHATSAPP_PHONE_NUMBER_ID to the numeric sender ID, WHATSAPP_ACCESS_TOKEN to a server-side token with whatsapp_business_messaging access and WHATSAPP_API_VERSION to the supported Graph version for your app, including the leading v. OWNER_WHATSAPP_NUMBER must be a separate reachable recipient. For Meta testing, verify all test recipients.
+
+Submit the following English (US) body-only positional templates with the exact names, sample values and wording below. The locale is en_US. Use the category Meta approves for each use case, including marketing consent for announcements. Approval must be obtained in the owner's account. Only after approval, replacing the fixtures and checking consent, set DEMO_MODE=false to enable actual messaging. This also requires the Razorpay test key pair for issuing quotes. Use a monitored inbox and promptly record STOP requests in the source of truth before further sends. The app does not process incoming WhatsApp replies.
+
+### owner_alert
+
+```text
+Trustify renewal: {{1}}, policy {{2}}, expires on {{3}}. Please update the quotation price. Admin: {{4}} for renewal details.
+```
+
+Customer name, policy type and number combined, expiry date, admin URL (in positional order).
+
+### expiry_reminder
+
+```text
+Hello {{1}}, your {{2}} policy {{3}} expires on {{4}}. Reply to Trustify for renewal assistance.
+```
+
+Customer name, policy type, policy number, expiry date (in positional order).
+
+### quote_with_link
+
+```text
+Hello {{1}}, your renewal quote for policy {{2}} is {{3}}. Pay here: {{4}} within seven days.
+```
+
+Customer name, policy number, formatted INR amount, full signed payment URL (in positional order).
+
+### general_announcement
+
+```text
+Hello {{1}}, a message from Trustify: {{2}}. Reply STOP to opt out.
+```
+
+Customer name, owner-entered announcement (in positional order).
+
+### payment_received
+
+```text
+Trustify received {{1}} from {{2}} for policy {{3}}. Payment ID: {{4}}.
+```
+
+Formatted INR amount, customer name, policy number, Razorpay payment ID (in positional order).
+
+## Razorpay test checkout
+
+1. Use the owner's [Razorpay Dashboard](https://dashboard.razorpay.com/) in Test Mode. Create a test key pair. Set NEXT_PUBLIC_RAZORPAY_KEY_ID (rzp_test_...) and RAZORPAY_KEY_SECRET together. The project rejects live keys. Enable automatic payment capture. Test transactions simulate settlement and cannot move funds.
+2. Register the public HTTPS endpoint /api/webhook for payment.captured in Test Mode. Set an independent high-entropy RAZORPAY_WEBHOOK_SECRET in both places. Use an isolated test account for this deployment. Local testing of the webhook needs a public HTTPS tunnel. Redeploy or rebuild after changing the key ID.
+3. Keep DEMO_MODE=true to suppress WhatsApp while testing Razorpay. Issue a **new** quote after configuring keys. Validate success, dismissal, failed payment and a repeated attempt with the same link. Confirm the test order in the dashboard and check logs for the owner alert.
+4. On Save & Send the server validates ₹1–₹10,00,000 and converts the quoted value from the authenticated admin to integer paise. It checks the receipt, creates one order with the quote UUID as receipt and signs its ID, customer ID, quote UUID, amount, demo flag and expiry into the link. With no test keys, the demo issues a preview token only.
+5. /api/orders accepts only the token. It looks up the bound Razorpay order, reconciles the amount, receipt, currency and signed notes, and refuses an already-paid order. /api/verify checks the checkout HMAC against the signed order ID and payment ID. Only /api/webhook triggers the payment alert after checking the signature over the raw bytes and reconciling the captured payment against the paid order. Failed alerts return an error so Razorpay can retry.
+
+Treat the URL as a bearer credential. It is signed, not encrypted. Only share it privately. The checkout page exposes the name, insurer, policy category, final four policy characters and price to the holder. It sends no full customer record. Exclude payment URLs from analytics and redact them from infrastructure logs. Changing PAYMENT_LINK_SECRET invalidates existing links and prevents reconciliation of pending orders signed with the old key. Plan key rotation accordingly.
+
+## Adding durable storage
+
+- Keep the asynchronous customers(today) and customer(id) repository boundary in lib/customers.ts. Replace the fixture import there with a server-only pooled PostgreSQL adapter. Use one stable record per policy, fixed DATE values, E.164 telephone numbers, current opt-in state and a consent audit trail. Keep the admin checks and signed checkout boundary intact. Do not put private records in source control.
+- Add quotes with unique receipts, amounts in paise, order IDs, expiry and lifecycle state. Save the quote before sending. At present only the token and provider order carry the saved price. A new Save & Send creates a distinct quote. Older links stay valid until expiry and cannot be individually revoked. Add a transactional active-quote check before accepting payments.
+- Add a payment ledger with unique payment IDs and a transactional notification outbox. Deduplicate reminders by policy, expiry date and template. Retry delivery failures with backoff. The current webhook replay cache and login throttling are process-local and can reset or diverge across Vercel instances. Use shared atomic counters and durable deduplication before handling real customer traffic.
+- Turn the sample batch into paginated workers for large lists. Add inbound WhatsApp opt-out processing, notification history, access auditing, backups and retention controls. Test with synthetic data before migrating customers. Live payment support would require a separate reviewed change.

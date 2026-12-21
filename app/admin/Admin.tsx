@@ -1,0 +1,199 @@
+"use client";
+import { useState } from "react";
+import type { Customer } from "@/lib/customers";
+import { display } from "@/lib/dates";
+import { money } from "@/lib/catalog";
+type Result = {
+  id: string;
+  ok: boolean;
+  status: string;
+  preview?: string;
+  receiptExample?: string;
+};
+export default function Admin({
+  rows,
+}: {
+  rows: (Customer & { days: number; preview: string })[] | null;
+}) {
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [results, setResults] = useState<Result[]>([]),
+    [links, setLinks] = useState<Record<string, string>>({});
+  async function run(action: string, fields: Record<string, unknown> = {}) {
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, ...fields }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error);
+        return;
+      }
+      if (!data.results) {
+        location.reload();
+        return;
+      }
+      setResults(data.results);
+      if (data.url)
+        setLinks((old) => ({ ...old, [String(fields.id)]: data.url }));
+    } catch {
+      setError(
+        "Request failed. Check the connection and server configuration.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!rows)
+    return (
+      <form
+        className="glass panel"
+        onSubmit={(e) => {
+          e.preventDefault();
+          run("login", {
+            password: new FormData(e.currentTarget).get("password"),
+          });
+        }}
+      >
+        <label>
+          Password
+          <input
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            maxLength={256}
+          />
+        </label>
+        <button className="btn" disabled={busy}>
+          Sign in
+        </button>
+        <p role="alert">{error}</p>
+      </form>
+    );
+  const count = rows.filter((c) => c.whatsappOptIn).length;
+  return (
+    <>
+      <button className="btn alt" disabled={busy} onClick={() => run("logout")}>
+        Sign out
+      </button>
+      <form
+        className="glass panel"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const message = new FormData(e.currentTarget).get("message");
+          if (
+            confirm(
+              "Send this announcement to " +
+                count +
+                " opted-in customers?\n" +
+                message,
+            )
+          )
+            run("broadcast", { message, confirm: true });
+        }}
+      >
+        <label>
+          Announcement · {count} recipients
+          <input required name="message" maxLength={500} />
+        </label>
+        <button disabled={busy} className="btn">
+          Message all opted-in customers
+        </button>
+        {results[0]?.id && results.length > 1 && (
+          <p role="status">
+            {results.filter((r) => r.ok).length} successful ·{" "}
+            {results.filter((r) => !r.ok).length} failed. See each policy below.
+          </p>
+        )}
+      </form>
+      <p role="alert" className="sticky top-0 bg-white text-red-800 z-10">
+        {error}
+      </p>
+      <h2 className="mt-9!">Upcoming expiries</h2>
+      <p>
+        Save &amp; Send creates a new 7-day quote link. Previous links remain
+        valid until expiry. Copy the link before leaving this page.
+      </p>
+      <div className="grid lg:grid-cols-2 gap-4 mt-6">
+        {rows.map((c) => {
+          const result = results.find((r) => r.id === c.id);
+          return (
+            <article key={c.id} className="glass min-w-0">
+              <small>
+                {display(c.expiryDate)} · {c.days} days left
+              </small>
+              <h3 className="mt-3">
+                {c.name} · {c.policyType}
+              </h3>
+              <p>
+                {c.insurer} · {c.policyNumber}
+                <br />
+                {c.phone} · Last premium {money(c.lastPremium * 100)}
+              </p>
+              {c.preview && (
+                <p className="my-3 output">Scheduled preview · {c.preview}</p>
+              )}
+              {c.whatsappOptIn ? (
+                <form
+                  className="flex flex-wrap items-end gap-3 my-4"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    run("quote", {
+                      id: c.id,
+                      amount: Math.round(
+                        Number(new FormData(e.currentTarget).get("amount")) *
+                          100,
+                      ),
+                    });
+                  }}
+                >
+                  <label>
+                    Quote (₹)
+                    <input
+                      type="number"
+                      required
+                      name="amount"
+                      min="1"
+                      max="1000000"
+                      step=".01"
+                    />
+                  </label>
+                  <button className="btn" disabled={busy}>
+                    Save &amp; Send
+                  </button>
+                </form>
+              ) : (
+                <strong>WhatsApp opted out</strong>
+              )}
+              {result && (
+                <div className="output" role="status">
+                  <b>{result.status}</b> {result.preview}
+                  {result.receiptExample && (
+                    <p className="mt-3">
+                      Sample owner alert after capture · {result.receiptExample}
+                    </p>
+                  )}
+                </div>
+              )}
+              {links[c.id] && (
+                <a
+                  className="underline"
+                  href={links[c.id]}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open payment link ↗
+                </a>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </>
+  );
+}

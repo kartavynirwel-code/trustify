@@ -1,0 +1,19 @@
+import Phone from "@/components/Phone";
+import Enquiry from "@/components/Enquiry";
+import Page from "@/components/Page";
+import { contact } from "@/lib/catalog";
+export const dynamic = "force-dynamic";
+export default function Contact() {
+  return (
+    <Page
+      label="Contact"
+      title="Talk to Rishab Sareen"
+      description="Ask about a plan, a renewal or the next steps for a claim."
+    >
+      <div className="mt-5">
+        <Phone />
+      </div>
+      <Enquiry url={contact()} />
+    </Page>
+  );
+}
