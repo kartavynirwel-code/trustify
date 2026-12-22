@@ -1,4 +1,3 @@
-import Story from "@/components/Story";
 import Link from "next/link";
 import { ArrowRight, Compass, ArrowUpRight, RefreshCw } from "lucide-react";
 import Directory from "./partners/Directory";
@@ -67,7 +66,7 @@ export default function Home() {
             ],
             [
               "chat",
-              "Ask Rohit",
+              "Ask Rishab",
               "Talk through a policy term or compare your options.",
               "/contact",
             ],
@@ -103,7 +102,6 @@ export default function Home() {
         </div>
         <Directory embedded />
       </section>
-      <Story />
     </>
   );
 }
