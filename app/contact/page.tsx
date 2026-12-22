@@ -9,7 +9,7 @@ export default function Contact() {
       art="chat"
       split
       label="Contact"
-      title="Talk to Rishab sareen"
+      title="Talk to Rishab Sareen"
       description="Ask about a plan, a renewal or the next steps for a claim."
     >
       <div className="mt-5">

@@ -4,7 +4,7 @@ export default function About() {
     <section className="inner biography">
       <div className="wrap">
         <small>About Trustify</small>
-        <h1>Meet Rishab sareen</h1>
+        <h1>Meet Rishab Sareen</h1>
       </div>
       <div className="wrap">
         <h2>Explore insurance</h2>

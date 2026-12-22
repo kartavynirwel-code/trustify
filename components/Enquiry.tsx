@@ -94,7 +94,7 @@ export default function Enquiry({
       <p>
         {url ? (
           <>
-            WhatsApp will open a chat with Rishab sareen ({recipient}). Tap{" "}
+            WhatsApp will open a chat with Rishab Sareen ({recipient}). Tap{" "}
             <strong>Send</strong> there to message him from your own number.
           </>
         ) : (
