@@ -38,7 +38,7 @@ export default function Header() {
         <div className="header-tools">
           <QuickSearch closeMenu={() => set(false)} />
           <Link className="btn" href="/contact" onClick={() => set(false)}>
-            <MessageCircle size={18} /> Talk to Rohit
+            <MessageCircle size={18} /> Talk to Rishab
           </Link>
         </div>
         <button

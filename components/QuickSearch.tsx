@@ -8,7 +8,7 @@ const options = [
   ["Find my cover", "/finder", "checklist compare"],
   ["Renew a policy", "/renew", "calendar reminder expiry"],
   ["Claim support", "/claims", "help"],
-  ["Talk to Rohit", "/contact", "whatsapp phone contact"],
+  ["Talk to Rishab", "/contact", "whatsapp phone contact"],
   ["Insurance partners", "/partners", "companies"],
   ...types.map((t, i) => [
     t + " insurance",

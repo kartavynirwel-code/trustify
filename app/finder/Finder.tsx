@@ -69,7 +69,7 @@ export default function Finder({
               ? topics[type].question
               : !goal
                 ? "How can we help?"
-                : "Questions to ask Rohit"}
+                : "Questions to ask Rishab"}
         </h1>
         {result ? (
           <>

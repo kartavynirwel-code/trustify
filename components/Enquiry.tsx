@@ -48,7 +48,7 @@ export default function Enquiry({
               ? "Please help me review my renewal."
               : "Please share a quote.";
         const text = [
-          "Hi Rohit, I’m " + name + ".",
+          "Hi Rishab, I’m " + name + ".",
           "I’m contacting you through Trustify.",
           ...(type ? [type + " insurance — " + request] : []),
           note,
@@ -60,7 +60,7 @@ export default function Enquiry({
           return;
         }
         setStatus(
-          "Direct messaging is not configured. Copy your enquiry to share with Rohit.",
+          "Direct messaging is not configured. Copy your enquiry to share with Rishab.",
         );
         set(text);
       }}
@@ -98,7 +98,7 @@ export default function Enquiry({
             <strong>Send</strong> there to message him from your own number.
           </>
         ) : (
-          "Prepare a message to share with Rohit."
+          "Prepare a message to share with Rishab."
         )}
       </p>
       <button type="submit" className="btn">

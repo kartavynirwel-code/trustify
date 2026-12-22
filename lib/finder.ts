@@ -85,7 +85,7 @@ export function brief(type: Cover, choice: string, goal: Goal) {
   const questions = [topic.choices[choice], ...topic.compare, goals[goal]];
   const title = [type + " insurance", choice, goal].join(" · ");
   const text = [
-    "Hi Rohit, could we discuss the following?",
+    "Hi Rishab, could we discuss the following?",
     title,
     ...questions.map((q, i) => i + 1 + ". " + q),
   ].join("\n");

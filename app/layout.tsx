@@ -59,7 +59,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 Our story
               </Link>
               <Link prefetch={false} href="/contact">
-                Talk to Rohit
+                Talk to Rishab
               </Link>
               <Phone />
             </div>
