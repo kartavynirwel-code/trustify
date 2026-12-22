@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { MessageCircle } from "lucide-react";
 import { types } from "@/lib/catalog";
 export default function Enquiry({
   url,
@@ -12,6 +13,10 @@ export default function Enquiry({
 }) {
   const [message, set] = useState(""),
     [status, setStatus] = useState("");
+  const recipient = url
+    .split("/")
+    .pop()
+    ?.replace(/^91(\d{5})(\d{5})$/, "+91 $1 $2");
   return (
     <form
       className="glass panel"
@@ -21,28 +26,35 @@ export default function Enquiry({
       }}
       onSubmit={(e) => {
         e.preventDefault();
-        let d = new FormData(e.currentTarget);
-        const name = String(d.get("name")).trim(),
-          note = String(d.get("note")).trim();
-        if (!name || (!initial && !note)) {
+        const d = new FormData(e.currentTarget);
+        const name = String(d.get("name") || "")
+          .trim()
+          .replace(/\s+/g, " ");
+        const note = String(d.get("note") || "").trim();
+        const type = types.find((t) => t === d.get("type"));
+        if (
+          !name ||
+          name.length > 60 ||
+          note.length > 500 ||
+          (initial ? !type : !note)
+        ) {
           setStatus("Please complete the required fields.");
           return;
         }
-        const text =
-          "Hi Rohit, I’m " +
-          name +
-          ". " +
-          (initial
-            ? "I’d like help with " +
-              d.get("type") +
-              " insurance. " +
-              (purpose === "claim"
-                ? "I have a claim question. "
-                : purpose === "renew"
-                  ? "Please review my renewal. "
-                  : "Please share a quote. ")
-            : "") +
-          note;
+        const request =
+          purpose === "claim"
+            ? "I have a question about a claim."
+            : purpose === "renew"
+              ? "Please help me review my renewal."
+              : "Please share a quote.";
+        const text = [
+          "Hi Rohit, I’m " + name + ".",
+          "I’m contacting you through Trustify.",
+          ...(type ? [type + " insurance — " + request] : []),
+          note,
+        ]
+          .filter(Boolean)
+          .join("\n");
         if (url) {
           window.location.assign(url + "?text=" + encodeURIComponent(text));
           return;
@@ -80,12 +92,24 @@ export default function Enquiry({
         />
       </label>
       <p>
-        {url
-          ? "Review your message and press Send in WhatsApp."
-          : "Prepare a message to share with Rohit."}
+        {url ? (
+          <>
+            WhatsApp will open a chat with Rohit Sareen ({recipient}). Tap{" "}
+            <strong>Send</strong> there to message him from your own number.
+          </>
+        ) : (
+          "Prepare a message to share with Rohit."
+        )}
       </p>
-      <button className="btn">
-        {url ? "Continue to WhatsApp" : "Prepare message"}
+      <button type="submit" className="btn">
+        {url ? (
+          <>
+            <MessageCircle size={18} />
+            Send via WhatsApp
+          </>
+        ) : (
+          "Prepare message"
+        )}
       </button>
       <p role="status">{status}</p>
       {message && (

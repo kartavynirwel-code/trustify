@@ -32,24 +32,27 @@ function finish(piece: Piece, state: "ready" | "shown") {
 
 function play(piece: Piece, mobile: boolean, reduced: boolean) {
   const { node, side, order } = piece;
-  const x = side * (mobile ? 52 : 84);
-  const y = side ? 0 : mobile ? 32 : 20;
-  // Only opacity and translation are animated. Avoid a separate render loop.
-  const frames: Keyframe[] = reduced
-    ? [{ opacity: 0.35 }, { opacity: 1 }]
-    : [
-        { opacity: 0, transform: `translate3d(${x}px,${y}px,0)` },
-        { opacity: 1, transform: "translate3d(0,0,0)" },
-      ];
+  // Fade in early so the short slide stays visible as the row settles.
+  const x = side * (reduced ? 10 : 52);
+  const y = side || reduced ? 0 : mobile ? 32 : 12;
+  const from = `translate3d(${x}px,${y}px,0)`;
+  const frames: Keyframe[] =
+    mobile && reduced
+      ? [{ opacity: 0.35 }, { opacity: 1 }]
+      : [
+          { opacity: mobile ? 0 : 0.35, transform: from },
+          ...(!mobile ? [{ opacity: 1, offset: 0.3 }] : []),
+          { opacity: 1, transform: "translate3d(0,0,0)" },
+        ];
   piece.state = "playing";
   node.classList.remove("reveal-ready");
   piece.animation = node.animate(frames, {
-    duration: reduced ? 240 : mobile ? 410 : 1100,
+    duration: mobile ? (reduced ? 240 : 410) : reduced ? 480 : 950,
     delay: reduced ? 0 : order * (mobile ? 28 : 65),
     fill: "backwards",
     easing: mobile
       ? "cubic-bezier(.22,.66,.28,1)"
-      : "cubic-bezier(.33,0,.27,1)",
+      : "cubic-bezier(.25,.35,.28,1)",
   });
 }
 
@@ -75,6 +78,7 @@ export default function Reveal() {
     );
     if (sky) visibility.observe(sky);
 
+    const threshold = mobile ? 0.25 : 0.42;
     const pieces = new Map<HTMLElement, Piece>();
     // No scroll handlers. Let the browser notify us only at row boundaries.
     const observer = new IntersectionObserver(
@@ -88,7 +92,7 @@ export default function Reveal() {
             if (piece.state !== "ready") finish(piece, "ready");
           } else if (
             piece.state === "ready" &&
-            entry.intersectionRatio >= 0.25
+            entry.intersectionRatio >= threshold
           ) {
             // A fast fling can cross a whole screen at once. Only animate
             // newly arriving phone rows, never queue a full page of effects.
@@ -107,7 +111,7 @@ export default function Reveal() {
           }
         }
       },
-      { threshold: [0, 0.25] },
+      { threshold: [0, threshold] },
     );
     function measure() {
       const seen = new Set<HTMLElement>();

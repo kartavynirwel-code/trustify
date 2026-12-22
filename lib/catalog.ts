@@ -27,6 +27,9 @@ export const money = (n: number) =>
     minimumFractionDigits: 0,
   }).format(n / 100);
 export function contact() {
-  const number = process.env.OWNER_WHATSAPP_NUMBER?.replace(/^\+/, "");
+  // Only public click-to-chat links use this default. Automated alerts still require configuration.
+  const configured =
+    process.env.OWNER_WHATSAPP_NUMBER?.trim() || "+919329347029";
+  const number = configured.replace(/[\s()-]/g, "").replace(/^\+/, "");
   return /^91[6-9]\d{9}$/.test(number || "") ? "https://wa.me/" + number : "";
 }
