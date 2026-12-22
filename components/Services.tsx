@@ -11,7 +11,6 @@ const descriptions = [
   "Buildings & belongings",
   "Domestic & overseas",
   "Property & liability",
-  "Build a checklist",
 ];
 
 // React Bits SpotlightCard adapted to a single anchor, with no global event loop.
@@ -34,25 +33,30 @@ function illuminate(event: PointerEvent<HTMLAnchorElement>) {
 export default function Services() {
   return (
     <div className="cover-grid">
-      {[...types, "Compass"].map((type, i) => {
-        const guide = type === "Compass";
+      {types.map((type, i) => {
         const slug = type.toLowerCase();
         return (
           <Link
             key={type}
-            href={guide ? "/finder" : "/services/" + slug}
+            href={"/services/" + slug}
             onPointerMove={illuminate}
             className="cover-tile"
           >
-            <ArrowUpRight aria-hidden size={20} />
-            <img
-              src={"/cover/" + slug + ".webp"}
-              loading="lazy"
-              alt=""
-              draggable={false}
-            />
-            <h3>{guide ? "Cover finder" : type}</h3>
-            <p>{descriptions[i]}</p>
+            <div className="cover-copy">
+              <h3>{type}</h3>
+              <p>{descriptions[i]}</p>
+              <span>
+                Explore <ArrowUpRight aria-hidden size={17} />
+              </span>
+            </div>
+            <div className="product-stage" aria-hidden>
+              <img
+                src={"/cover/" + slug + ".webp"}
+                loading="lazy"
+                alt=""
+                draggable={false}
+              />
+            </div>
           </Link>
         );
       })}

@@ -43,7 +43,11 @@ export default async function Product({
   if (index < 0) notFound();
   const [name, start, compare] = details[index];
   return (
-    <Page label="Insurance guide" title={types[index] + " insurance"}>
+    <Page
+      art={type}
+      label="Insurance guide"
+      title={types[index] + " insurance"}
+    >
       <div className="guide">
         <article className="glass">
           <h3>{name}</h3>

@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 export default function Renew() {
   return (
     <Page
+      art="renew"
       label="Policy renewals"
       title="Review your renewal"
       description="Tell Rohit which policy is coming up for renewal. Include the insurer and expiry date if you know them. If you already have a payment link, open it directly from your WhatsApp message."

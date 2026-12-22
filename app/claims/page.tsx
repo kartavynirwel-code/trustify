@@ -5,6 +5,8 @@ export const dynamic = "force-dynamic";
 export default function Claims() {
   return (
     <Page
+      art="claim"
+      split
       label="Claims support"
       title="Need help with a claim?"
       description="Report the incident directly to your insurer through the claims channel on your policy. Keep your reference number handy. Messaging Rohit here does not register a claim."

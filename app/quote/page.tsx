@@ -7,7 +7,7 @@ export default async function Quote({
   searchParams: Promise<{ type?: string }>;
 }) {
   return (
-    <Page label="Plan comparison" title="Request a quote">
+    <Page art="quote" split label="Plan comparison" title="Request a quote">
       <Enquiry initial={(await searchParams).type || "Motor"} url={contact()} />
     </Page>
   );

@@ -1,27 +1,17 @@
-import Page from "@/components/Page";
-import Link from "next/link";
+import Story from "@/components/Story";
+import Services from "@/components/Services";
 export default function About() {
   return (
-    <Page
-      label="About Trustify"
-      title="Meet Rohit Sareen"
-      description="Rohit owns Trustify and helps individuals, families and businesses in India make sense of insurance."
-    >
-      <div className="glass panel">
-        <h2>One person to turn to</h2>
-        <p>
-          Bring your current policy or start with a question. Rohit can walk
-          you through the premium, exclusions and claim process so you know what
-          each option covers before you decide.
-        </p>
-        <p>
-          When it’s time to renew, ask Rohit to review what’s changed and
-          compare the options again.
-        </p>
-        <Link className="btn" href="/contact">
-          Talk to Rohit →
-        </Link>
+    <section className="inner biography">
+      <div className="wrap">
+        <small>About Trustify</small>
+        <h1>Meet Rohit Sareen</h1>
       </div>
-    </Page>
+      <Story />
+      <div className="wrap">
+        <h2>Explore insurance</h2>
+        <Services />
+      </div>
+    </section>
   );
 }

@@ -6,6 +6,8 @@ export const dynamic = "force-dynamic";
 export default function Contact() {
   return (
     <Page
+      art="chat"
+      split
       label="Contact"
       title="Talk to Rohit Sareen"
       description="Ask about a plan, a renewal or the next steps for a claim."

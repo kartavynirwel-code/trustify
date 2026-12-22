@@ -6,6 +6,7 @@ import "./globals.css";
 import "./cinema.css";
 import "./night.css";
 import "./experience.css";
+import "./glass.css";
 import Header from "@/components/Header";
 import Link from "next/link";
 export const metadata = {
@@ -23,10 +24,32 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <Reveal />
         </main>
         <footer>
-          <div className="wrap flex flex-wrap gap-5 justify-between">
-            <span>© {new Date().getFullYear()} Trustify · Rohit Sareen</span>
-            <Phone />
-            <Link href="/contact">Contact us →</Link>
+          <div className="wrap foot">
+            <div>
+              <img src="/logo.png" width="86" height="86" alt="Trustify" />
+              <span>Indore, Madhya Pradesh</span>
+            </div>
+            <div>
+              <strong>Insurance</strong>
+              <Link href="/services">All covers</Link>
+              <Link href="/finder">Cover finder</Link>
+              <Link href="/partners">Partners</Link>
+            </div>
+            <div>
+              <strong>Policy help</strong>
+              <Link href="/renew">Renewals</Link>
+              <Link href="/claims">Claims</Link>
+              <Link href="/quote">Get a quote</Link>
+            </div>
+            <div>
+              <strong>Trustify</strong>
+              <Link href="/about">Our story</Link>
+              <Link href="/contact">Talk to Rohit</Link>
+              <Phone />
+            </div>
+          </div>
+          <div className="wrap copyright">
+            © {new Date().getFullYear()} Trustify · Rohit Sareen
           </div>
         </footer>
       </body>
