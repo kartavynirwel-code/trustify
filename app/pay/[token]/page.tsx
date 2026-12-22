@@ -16,7 +16,7 @@ export default async function Payment({
   if (!q || !c)
     return (
       <Page label="Trustify" title="Invalid or expired payment link">
-        <p>Contact Rohit Sareen for a new quotation.</p>
+        <p>Contact Rishab sareen for a new quotation.</p>
       </Page>
     );
   return (

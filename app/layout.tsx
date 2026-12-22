@@ -12,7 +12,7 @@ import Link from "next/link";
 export const metadata = {
   title: "Trustify | All Insurances, One Trusted Name",
   description:
-    "Explore motor, health, home, travel and business insurance with Rohit Sareen at Trustify.",
+    "Explore motor, health, home, travel and business insurance with Rishab sareen at Trustify.",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -65,7 +65,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <div className="wrap copyright">
-            © {new Date().getFullYear()} Trustify · Rohit Sareen
+            © {new Date().getFullYear()} Trustify · Rishab sareen
           </div>
         </footer>
       </body>

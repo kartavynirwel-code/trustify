@@ -20,7 +20,7 @@ export default function Home() {
               <em>One Trusted Name</em>
             </h1>
             <p>
-              Compare cover from 19 insurers with Rohit Sareen. Get help
+              Compare cover from 19 insurers with Rishab sareen. Get help
               choosing a policy, renewing it or making a claim.
             </p>
             <div className="actions">
