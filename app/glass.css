@@ -456,7 +456,25 @@ footer {
   visibility: hidden;
   content-visibility: hidden;
 }
-.sky-asleep :is(.wheel, .billboard, .dust, .corona, .copy h1 em) {
+.underlight {
+  opacity: 0.65;
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 1025px) and (hover: hover) {
+  .underlight {
+    animation: halo-pulse 4s ease-in-out infinite;
+  }
+  @keyframes halo-pulse {
+    0%,
+    100% {
+      opacity: 0.46;
+    }
+    50% {
+      opacity: 0.88;
+    }
+  }
+}
+.sky-asleep .corona::after,
+.sky-asleep :is(.wheel, .billboard, .dust, .underlight, .copy h1 em) {
   animation-play-state: paused !important;
 }
 @media (max-width: 1024px), (pointer: coarse), (hover: none) {
@@ -492,5 +510,32 @@ footer {
   .product-stage:before,
   .product-stage:after {
     box-shadow: none;
+  }
+}
+
+/* Gentle laptop pacing. The orbital path and mobile speed are unchanged. */
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+  .solar {
+    --period: 18s;
+  }
+  .copy h1 em,
+  .chapter-art,
+  .underlight,
+  .art .corona::after {
+    animation: none;
+  }
+  .dust {
+    animation-duration: 64s;
+  }
+  .cover-grid .cover-tile,
+  .cover-grid .product-stage img,
+  .support a,
+  .support a img {
+    transition-duration: 0.52s;
+  }
+}
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  .solar {
+    --period: 28s;
   }
 }

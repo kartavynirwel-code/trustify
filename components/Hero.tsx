@@ -9,7 +9,6 @@ export default function Hero() {
   preload("/shield.webp", { as: "image", fetchPriority: "high" });
   const [active, setActive] = useState(false);
   const [ready, show] = useState(false);
-  const [reduced, setReduced] = useState(false);
   useEffect(() => {
     const lightweight = prefersLightweightRendering();
     const q = matchMedia("(prefers-reduced-motion: reduce)");
@@ -18,7 +17,6 @@ export default function Hero() {
       connection?: { saveData?: boolean };
     };
     const check = () => {
-      setReduced(q.matches);
       const capable =
         !lightweight &&
         !q.matches &&
@@ -48,7 +46,7 @@ export default function Hero() {
         )}
         {active && <Scene done={show} />}
       </div>
-      <OrbitSystem reduced={reduced} />
+      <OrbitSystem />
     </div>
   );
 }

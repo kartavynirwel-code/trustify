@@ -551,15 +551,12 @@ main .service p {
   .solar {
     --period: 14s;
   }
-  .solar:not([data-clock]) .wheel {
+  .solar .wheel {
     animation: revolve var(--period) linear infinite !important;
   }
-  .solar:not([data-clock]) .billboard {
+  .solar .billboard {
     animation: face-camera var(--period) linear infinite !important;
   }
-}
-.solar[data-clock="frame"] :is(.wheel, .billboard) {
-  animation: none;
 }
 .solar :is(.wheel, .billboard) {
   will-change: transform;

@@ -30,35 +30,27 @@ function finish(piece: Piece, state: "ready" | "shown") {
   piece.state = state;
 }
 
-function play(piece: Piece, mobile: boolean) {
+function play(piece: Piece, mobile: boolean, reduced: boolean) {
   const { node, side, order } = piece;
-  const x =
-    side *
-    (mobile
-      ? Math.min(innerWidth * 0.24, 112)
-      : Math.min(innerWidth * 0.46, 680));
-  const y = mobile ? (side ? 0 : 28) : side ? 32 : 105;
-  const pose = (fraction: number) =>
-    mobile
-      ? `translate3d(${x * fraction}px,${y * fraction}px,0)`
-      : `perspective(950px) translate3d(${x * fraction}px,${y * fraction}px,0) rotateY(${-side * 25 * fraction}deg) scale(${1 - 0.12 * fraction})`;
+  const x = side * (mobile ? 52 : 84);
+  const y = side ? 0 : mobile ? 32 : 20;
+  // Only opacity and translation are animated. Avoid a separate render loop.
+  const frames: Keyframe[] = reduced
+    ? [{ opacity: 0.35 }, { opacity: 1 }]
+    : [
+        { opacity: 0, transform: `translate3d(${x}px,${y}px,0)` },
+        { opacity: 1, transform: "translate3d(0,0,0)" },
+      ];
   piece.state = "playing";
   node.classList.remove("reveal-ready");
-  const animation = node.animate(
-    [
-      { opacity: 0, transform: pose(1), offset: 0 },
-      { opacity: 0.85, transform: pose(0.55), offset: 0.32 },
-      { opacity: 1, transform: pose(0.085), offset: 0.68 },
-      { opacity: 1, transform: pose(0), offset: 1 },
-    ],
-    {
-      duration: mobile ? 520 : 1080,
-      delay: order * (mobile ? 40 : 115),
-      fill: "backwards",
-      easing: "cubic-bezier(.32,0,.28,1)",
-    },
-  );
-  piece.animation = animation;
+  piece.animation = node.animate(frames, {
+    duration: reduced ? 240 : mobile ? 410 : 1100,
+    delay: reduced ? 0 : order * (mobile ? 28 : 65),
+    fill: "backwards",
+    easing: mobile
+      ? "cubic-bezier(.22,.66,.28,1)"
+      : "cubic-bezier(.33,0,.27,1)",
+  });
 }
 
 export default function Reveal() {
@@ -73,8 +65,6 @@ export default function Reveal() {
     )
       return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-    const preview =
-      new URLSearchParams(location.search).get("motion") === "full";
     const mobile = prefersLightweightRendering();
     const sky = main.querySelector<HTMLElement>(".sky");
     const visibility = new IntersectionObserver(
@@ -83,7 +73,7 @@ export default function Reveal() {
       },
       { rootMargin: "80px 0px" },
     );
-    if (mobile && sky) visibility.observe(sky);
+    if (sky) visibility.observe(sky);
 
     const pieces = new Map<HTMLElement, Piece>();
     // No scroll handlers. Let the browser notify us only at row boundaries.
@@ -106,7 +96,7 @@ export default function Reveal() {
               finish(piece, "shown");
             else {
               observer.unobserve(node);
-              play(piece, mobile);
+              play(piece, mobile, reduce.matches);
               const active = piece.animation!;
               active.onfinish = () => {
                 if (piece.animation !== active) return;
@@ -168,20 +158,29 @@ export default function Reveal() {
       if (node && pieces.has(node)) finish(pieces.get(node)!, "shown");
     }
     const changes = new MutationObserver(measure);
+    let width = innerWidth;
+    function onResize() {
+      // Mobile browser controls can resize the viewport on every scroll.
+      if (width === innerWidth) return;
+      width = innerWidth;
+      measure();
+    }
     function stop() {
       observer.disconnect();
       changes.disconnect();
-      removeEventListener("resize", measure);
+      removeEventListener("resize", onResize);
       main!.removeEventListener("focusin", focus);
       pieces.forEach((p) => finish(p, "shown"));
       pieces.clear();
     }
     function start() {
       stop();
-      if (reduce.matches && !preview) return;
+
       measure();
-      changes.observe(main!, { childList: true, subtree: true });
-      addEventListener("resize", measure);
+      main!
+        .querySelectorAll(".directory")
+        .forEach((list) => changes.observe(list, { childList: true }));
+      addEventListener("resize", onResize);
       main!.addEventListener("focusin", focus);
     }
     start();
