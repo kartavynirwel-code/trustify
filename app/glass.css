@@ -450,3 +450,47 @@ footer {
     }
   }
 }
+
+/* Keep the orbit's visible path and period. Skip its layers off screen. */
+.sky-asleep .art {
+  visibility: hidden;
+  content-visibility: hidden;
+}
+.sky-asleep :is(.wheel, .billboard, .dust, .corona, .copy h1 em) {
+  animation-play-state: paused !important;
+}
+@media (max-width: 1024px), (pointer: coarse), (hover: none) {
+  main .glass,
+  header .btn {
+    backdrop-filter: none;
+  }
+  .cover-grid .product-stage img,
+  .chapter-art,
+  .preview img {
+    filter: none;
+  }
+  .chapter-art,
+  .copy h1 em {
+    animation: none;
+  }
+  .cover-grid .cover-tile,
+  main .glass,
+  .support a,
+  .founder {
+    box-shadow:
+      inset 0 1px 0 #ecffff30,
+      0 4px 10px #010f232b;
+  }
+  .cover-grid .cover-tile,
+  .support a,
+  main .directory li {
+    transition: none;
+  }
+  .directory .mark {
+    box-shadow: none;
+  }
+  .product-stage:before,
+  .product-stage:after {
+    box-shadow: none;
+  }
+}

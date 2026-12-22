@@ -74,9 +74,9 @@ export default function Story() {
           Indore, Madhya Pradesh
         </span>
         <p>
-          Rohit was just 19 when he started working in insurance in his
-          hometown of Indore. Today, he brings nearly 15 years of experience to
-          Trustify, the business he now owns.
+          Rohit was just 19 when he started working in insurance in his hometown
+          of Indore. Today, he brings nearly 15 years of experience to Trustify,
+          the business he now owns.
         </p>
         <p>
           For Rohit, a conversation about insurance starts with everyday
@@ -87,7 +87,7 @@ export default function Story() {
           At Trustify, you can ask Rohit those questions before you choose a
           policy and come back to him when you need it.
         </p>
-        <Link href="/contact">
+        <Link prefetch={false} href="/contact">
           Talk to Rohit <ArrowUpRight size={18} />
         </Link>
       </div>

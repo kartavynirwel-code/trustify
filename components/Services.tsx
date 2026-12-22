@@ -37,6 +37,7 @@ export default function Services() {
         const slug = type.toLowerCase();
         return (
           <Link
+            prefetch={false}
             key={type}
             href={"/services/" + slug}
             onPointerMove={illuminate}

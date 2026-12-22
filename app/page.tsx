@@ -27,7 +27,7 @@ export default function Home() {
               <a href="#insurance" className="btn">
                 Explore insurance <ArrowRight size={19} />
               </a>
-              <Link className="btn alt" href="/renew">
+              <Link prefetch={false} className="btn alt" href="/renew">
                 <RefreshCw size={17} />
                 Renew a policy
               </Link>
@@ -44,7 +44,7 @@ export default function Home() {
               Protect <em>what matters.</em>
             </h2>
           </div>
-          <Link className="choose-link" href="/finder">
+          <Link prefetch={false} className="choose-link" href="/finder">
             <Compass size={21} /> Find my cover <ArrowRight size={17} />
           </Link>
         </div>
@@ -73,7 +73,7 @@ export default function Home() {
             ],
           ] as const
         ).map(([art, title, desc, href]) => (
-          <Link key={String(href)} href={String(href)}>
+          <Link prefetch={false} key={String(href)} href={String(href)}>
             <img src={"/cover/" + art + ".webp"} alt="" loading="lazy" />
             <h3>{String(title)}</h3>
             <p>{String(desc)}</p>
@@ -94,6 +94,7 @@ export default function Home() {
             </h2>
           </div>
           <Link
+            prefetch={false}
             className="inline-flex items-center gap-2 font-bold text-[#6cffe2]"
             href="/partners"
           >

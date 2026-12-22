@@ -31,20 +31,36 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </div>
             <div>
               <strong>Insurance</strong>
-              <Link href="/services">All covers</Link>
-              <Link href="/finder">Cover finder</Link>
-              <Link href="/partners">Partners</Link>
+              <Link prefetch={false} href="/services">
+                All covers
+              </Link>
+              <Link prefetch={false} href="/finder">
+                Cover finder
+              </Link>
+              <Link prefetch={false} href="/partners">
+                Partners
+              </Link>
             </div>
             <div>
               <strong>Policy help</strong>
-              <Link href="/renew">Renewals</Link>
-              <Link href="/claims">Claims</Link>
-              <Link href="/quote">Get a quote</Link>
+              <Link prefetch={false} href="/renew">
+                Renewals
+              </Link>
+              <Link prefetch={false} href="/claims">
+                Claims
+              </Link>
+              <Link prefetch={false} href="/quote">
+                Get a quote
+              </Link>
             </div>
             <div>
               <strong>Trustify</strong>
-              <Link href="/about">Our story</Link>
-              <Link href="/contact">Talk to Rohit</Link>
+              <Link prefetch={false} href="/about">
+                Our story
+              </Link>
+              <Link prefetch={false} href="/contact">
+                Talk to Rohit
+              </Link>
               <Phone />
             </div>
           </div>

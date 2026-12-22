@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { prefersLightweightRendering } from "./heroDevice";
 
 const groups = [
   ".cover-grid",
@@ -14,159 +15,182 @@ const groups = [
   ".findbar",
 ].join(",");
 
-// Measure in layout coordinates, so the animated positions never feed back into
-// scroll progress. A paused scroll lets the visible row finish its entrance.
+type Piece = {
+  node: HTMLElement;
+  side: number;
+  order: number;
+  state: "ready" | "playing" | "shown";
+  animation?: Animation;
+};
+
+function finish(piece: Piece, state: "ready" | "shown") {
+  piece.animation?.cancel();
+  piece.animation = undefined;
+  piece.node.classList.toggle("reveal-ready", state === "ready");
+  piece.state = state;
+}
+
+function play(piece: Piece, mobile: boolean) {
+  const { node, side, order } = piece;
+  const x =
+    side *
+    (mobile
+      ? Math.min(innerWidth * 0.24, 112)
+      : Math.min(innerWidth * 0.46, 680));
+  const y = mobile ? (side ? 0 : 28) : side ? 32 : 105;
+  const pose = (fraction: number) =>
+    mobile
+      ? `translate3d(${x * fraction}px,${y * fraction}px,0)`
+      : `perspective(950px) translate3d(${x * fraction}px,${y * fraction}px,0) rotateY(${-side * 25 * fraction}deg) scale(${1 - 0.12 * fraction})`;
+  piece.state = "playing";
+  node.classList.remove("reveal-ready");
+  const animation = node.animate(
+    [
+      { opacity: 0, transform: pose(1), offset: 0 },
+      { opacity: 0.85, transform: pose(0.55), offset: 0.32 },
+      { opacity: 1, transform: pose(0.085), offset: 0.68 },
+      { opacity: 1, transform: pose(0), offset: 1 },
+    ],
+    {
+      duration: mobile ? 520 : 1080,
+      delay: order * (mobile ? 40 : 115),
+      fill: "backwards",
+      easing: "cubic-bezier(.32,0,.28,1)",
+    },
+  );
+  piece.animation = animation;
+}
+
 export default function Reveal() {
   const route = usePathname();
   useEffect(() => {
     const main = document.querySelector("main");
-    if (!main || route.startsWith("/admin") || route.startsWith("/pay/"))
+    if (
+      !main ||
+      route.startsWith("/admin") ||
+      route.startsWith("/pay/") ||
+      typeof Element.prototype.animate !== "function"
+    )
       return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-    let items: {
-      node: HTMLElement;
-      top: number;
-      delay: number;
-      value: number;
-      side: number;
-    }[] = [];
-    let frame = 0,
-      timer = 0,
-      last = 0,
-      idle = true;
-    function wake() {
-      if (!frame && !reduce.matches) frame = requestAnimationFrame(draw);
-    }
-    function draw(time: number) {
-      frame = 0;
-      const dt = Math.min(50, time - last);
-      last = time;
-      const bottom = scrollY + innerHeight;
-      let moving = false;
-      for (const item of items) {
-        const { node, top, delay, side } = item;
-        const distance = bottom - top;
-        // Ease the last few pixels into place, even after a fast wheel flick.
-        const target =
-          distance <= 0
-            ? 0
-            : idle || top < scrollY + innerHeight * 0.52
-              ? 1
-              : Math.min(
-                  1,
-                  Math.max(
-                    0,
-                    (distance - delay) / Math.min(280, innerHeight * 0.32),
-                  ),
-                );
-        // Never rewind a settled card when scrolling resumes after a pause.
-        if (target === item.value || (distance > 0 && target < item.value)) continue;
-        if (distance <= 0 || top < scrollY - node.offsetHeight)
-          item.value = target;
-        else item.value += (target - item.value) * (1 - Math.exp(-dt / 115));
-        if (Math.abs(target - item.value) < 0.002) item.value = target;
-        else moving = true;
-        const t = item.value;
-        const remaining = Math.pow(1 - t, 1.45);
-        node.style.setProperty("--shift", (side * remaining).toFixed(4));
-        node.style.setProperty("--lift", remaining.toFixed(4));
-        node.style.setProperty("--appear", Math.min(1, t * 1.65).toFixed(3));
-      }
-      if (moving) wake();
-    }
-    function layout() {
-      const previous = new Map(items.map((i) => [i.node, i]));
-      items = [];
-      main!.querySelectorAll(groups).forEach((group) => {
-        const children = Array.from(group.children) as HTMLElement[];
-        const middle =
-          group.getBoundingClientRect().left + group.clientWidth / 2;
-        children.forEach((node, index) => {
-          let top = 0,
-            left = 0;
-          for (
-            let el: HTMLElement | null = node;
-            el;
-            el = el.offsetParent as HTMLElement | null
+    const preview =
+      new URLSearchParams(location.search).get("motion") === "full";
+    const mobile = prefersLightweightRendering();
+    const sky = main.querySelector<HTMLElement>(".sky");
+    const visibility = new IntersectionObserver(
+      ([entry]) => {
+        sky?.classList.toggle("sky-asleep", !entry.isIntersecting);
+      },
+      { rootMargin: "80px 0px" },
+    );
+    if (mobile && sky) visibility.observe(sky);
+
+    const pieces = new Map<HTMLElement, Piece>();
+    // No scroll handlers. Let the browser notify us only at row boundaries.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const node = entry.target as HTMLElement;
+          const piece = pieces.get(node);
+          if (!piece || piece.state === "playing") continue;
+          if (node.matches(":focus-within")) finish(piece, "shown");
+          else if (!entry.isIntersecting) {
+            if (piece.state !== "ready") finish(piece, "ready");
+          } else if (
+            piece.state === "ready" &&
+            entry.intersectionRatio >= 0.25
           ) {
-            top += el.offsetTop;
-            left += el.offsetLeft;
-          }
-          const dx = left + node.offsetWidth / 2 - middle;
-          const single = node.offsetWidth > group.clientWidth * 0.76;
-          const side = single
-            ? index % 2
-              ? 1
-              : -1
-            : Math.abs(dx) < 24
-              ? 0
-              : Math.sign(dx);
-          const value =
-            previous.get(node)?.value ??
-            (top < scrollY + innerHeight * 0.75 ? 1 : 0);
-          items.push({
-            node,
-            top,
-            side,
-            delay: side === 0 ? 52 : side > 0 ? 22 : 0,
-            value,
-          });
-        });
-      });
-      for (const item of items) {
-        if (!previous.has(item.node)) {
-          item.node.classList.add("scroll-piece");
-          if (!item.value) {
-            item.node.style.setProperty("--appear", "0");
-            item.node.style.setProperty("--shift", String(item.side));
-            item.node.style.setProperty("--lift", "1");
+            // A fast fling can cross a whole screen at once. Only animate
+            // newly arriving phone rows, never queue a full page of effects.
+            if (mobile && entry.boundingClientRect.top < innerHeight * 0.45)
+              finish(piece, "shown");
+            else {
+              observer.unobserve(node);
+              play(piece, mobile);
+              const active = piece.animation!;
+              active.onfinish = () => {
+                if (piece.animation !== active) return;
+                finish(piece, "shown");
+                observer.observe(node);
+              };
+            }
           }
         }
-      }
-      wake();
+      },
+      { threshold: [0, 0.25] },
+    );
+    function measure() {
+      const seen = new Set<HTMLElement>();
+      main!.querySelectorAll<HTMLElement>(groups).forEach((group) => {
+        const box = group.getBoundingClientRect();
+        let row = -1,
+          column = 0;
+        Array.from(group.children).forEach((child, index) => {
+          const node = child as HTMLElement;
+          seen.add(node);
+          if (node.offsetTop !== row) {
+            row = node.offsetTop;
+            column = 0;
+          }
+          const old = pieces.get(node);
+          const rect = node.getBoundingClientRect();
+          const dx = rect.left + rect.width / 2 - box.left - box.width / 2;
+          const side =
+            rect.width > box.width * 0.76
+              ? index % 2
+                ? 1
+                : -1
+              : Math.abs(dx) < 25
+                ? 0
+                : Math.sign(dx);
+          const order = column++;
+          if (old) {
+            if (old.state !== "playing") Object.assign(old, { side, order });
+            return;
+          }
+          const piece: Piece = { node, side, order, state: "shown" };
+          pieces.set(node, piece);
+          if (rect.top >= innerHeight * 0.8 || rect.bottom < 0)
+            finish(piece, "ready");
+          observer.observe(node);
+        });
+      });
+      for (const [node, piece] of pieces)
+        if (!seen.has(node)) {
+          observer.unobserve(node);
+          finish(piece, "shown");
+          pieces.delete(node);
+        }
     }
-    function scroll() {
-      idle = false;
-      clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        idle = true;
-        wake();
-      }, 150);
-      wake();
+    function focus(event: FocusEvent) {
+      if (!(event.target instanceof Element)) return;
+      const node = event.target.closest<HTMLElement>(".reveal-ready");
+      if (node && pieces.has(node)) finish(pieces.get(node)!, "shown");
     }
-    const resize = new ResizeObserver(layout);
-    const mutations = new MutationObserver(layout);
-    function reset() {
-      resize.disconnect();
-      mutations.disconnect();
-      window.removeEventListener("scroll", scroll);
-      window.removeEventListener("resize", layout);
-      clearTimeout(timer);
-      cancelAnimationFrame(frame);
-      frame = 0;
-      for (const { node } of items) {
-        node.classList.remove("scroll-piece");
-        for (const key of ["--shift", "--appear", "--lift"])
-          node.style.removeProperty(key);
-      }
-      items = [];
+    const changes = new MutationObserver(measure);
+    function stop() {
+      observer.disconnect();
+      changes.disconnect();
+      removeEventListener("resize", measure);
+      main!.removeEventListener("focusin", focus);
+      pieces.forEach((p) => finish(p, "shown"));
+      pieces.clear();
     }
-    function init() {
-      reset();
-      if (reduce.matches) return;
-      layout();
-      resize.observe(main!);
-      main!
-        .querySelectorAll(".directory")
-        .forEach((node) => mutations.observe(node, { childList: true }));
-      window.addEventListener("scroll", scroll, { passive: true });
-      window.addEventListener("resize", layout);
+    function start() {
+      stop();
+      if (reduce.matches && !preview) return;
+      measure();
+      changes.observe(main!, { childList: true, subtree: true });
+      addEventListener("resize", measure);
+      main!.addEventListener("focusin", focus);
     }
-    init();
-    reduce.addEventListener("change", init);
+    start();
+    reduce.addEventListener("change", start);
     return () => {
-      reset();
-      reduce.removeEventListener("change", init);
+      stop();
+      visibility.disconnect();
+      sky?.classList.remove("sky-asleep");
+      reduce.removeEventListener("change", start);
     };
   }, [route]);
   return null;

@@ -577,14 +577,11 @@ body:has(.palette[open]) {
   }
 }
 
-/* Keep scroll movement separate from pointer tilt. */
-@media screen and (prefers-reduced-motion: no-preference) {
-  .scroll-piece:not(:focus-within) {
-    opacity: var(--appear, 1);
-    translate: calc(var(--shift, 0) * min(34vw, 520px))
-      calc(var(--lift, 0) * 64px);
-    rotate: y calc(var(--shift, 0) * -28deg);
-    scale: calc(1 - var(--lift, 0) * 0.1);
+@media screen {
+  .reveal-ready:not(:focus-within) {
+    opacity: 0;
+    pointer-events: none;
+    transition: none;
   }
 }
 .collection-heading,
@@ -784,6 +781,6 @@ body:has(.palette[open]) {
   }
 }
 /* Pointer hover can transition independently of the scroll coordinates. */
-.directory .scroll-piece {
+.directory li {
   transition-property: transform, border-color, box-shadow;
 }
