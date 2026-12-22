@@ -68,27 +68,27 @@ export default function Story() {
         <Skyline />
       </div>
       <div className="story-copy">
-        <h3>Rishab Sareen</h3>
+        <h3>Rohit Sareen</h3>
         <span className="location">
           <MapPin size={16} />
           Indore, Madhya Pradesh
         </span>
         <p>
-          Rishab was just 19 when he started working in insurance in his
+          Rohit was just 19 when he started working in insurance in his
           hometown of Indore. Today, he brings nearly 15 years of experience to
           Trustify, the business he now owns.
         </p>
         <p>
-          For Rishab, a conversation about insurance starts with everyday
+          For Rohit, a conversation about insurance starts with everyday
           questions. Will my family’s hospital be covered? What will I have to
           pay myself? Who can I call if I need to make a claim?
         </p>
         <p>
-          At Trustify, you can ask Rishab those questions before you choose a
+          At Trustify, you can ask Rohit those questions before you choose a
           policy and come back to him when you need it.
         </p>
         <Link href="/contact">
-          Talk to Rishab <ArrowUpRight size={18} />
+          Talk to Rohit <ArrowUpRight size={18} />
         </Link>
       </div>
     </article>

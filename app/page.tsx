@@ -28,7 +28,7 @@ export default function Home() {
               <em>One Trusted Name</em>
             </h1>
             <p>
-              Explore cover from 19 insurance partners with Rishab Sareen by
+              Explore cover from 19 insurance partners with Rohit Sareen by
               your side, from your first policy to your next claim.
             </p>
             <div className="actions">
@@ -73,7 +73,7 @@ export default function Home() {
             ],
             [
               Headset,
-              "Ask Rishab",
+              "Ask Rohit",
               "Talk through a policy term or compare your options.",
               "/contact",
             ],

@@ -7,7 +7,7 @@ export default function Renew() {
     <Page
       label="Policy renewals"
       title="Review your renewal"
-      description="Tell Rishab which policy is coming up for renewal. Include the insurer and expiry date if you know them. If you already have a payment link, open it directly from your WhatsApp message."
+      description="Tell Rohit which policy is coming up for renewal. Include the insurer and expiry date if you know them. If you already have a payment link, open it directly from your WhatsApp message."
     >
       <Enquiry url={contact()} initial="Motor" purpose="renew" />
     </Page>

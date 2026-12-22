@@ -29,7 +29,7 @@ export default function Enquiry({
           return;
         }
         const text =
-          "Hi Rishab, I’m " +
+          "Hi Rohit, I’m " +
           name +
           ". " +
           (initial
@@ -48,7 +48,7 @@ export default function Enquiry({
           return;
         }
         setStatus(
-          "Direct messaging is not configured. Copy your enquiry to share with Rishab.",
+          "Direct messaging is not configured. Copy your enquiry to share with Rohit.",
         );
         set(text);
       }}
@@ -82,7 +82,7 @@ export default function Enquiry({
       <p>
         {url
           ? "Review your message and press Send in WhatsApp."
-          : "Prepare a message to share with Rishab."}
+          : "Prepare a message to share with Rohit."}
       </p>
       <button className="btn">
         {url ? "Continue to WhatsApp" : "Prepare message"}

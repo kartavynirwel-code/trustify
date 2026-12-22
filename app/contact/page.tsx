@@ -7,7 +7,7 @@ export default function Contact() {
   return (
     <Page
       label="Contact"
-      title="Talk to Rishab Sareen"
+      title="Talk to Rohit Sareen"
       description="Ask about a plan, a renewal or the next steps for a claim."
     >
       <div className="mt-5">

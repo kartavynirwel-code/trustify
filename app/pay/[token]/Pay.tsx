@@ -58,7 +58,7 @@ export default function Pay({ token }: { token: string }) {
                 : "Checkout verified. Awaiting capture.",
             );
           } catch {
-            show("Unable to confirm. Check with Rishab before retrying.");
+            show("Unable to confirm. Check with Rohit before retrying.");
           }
         },
       }).open();

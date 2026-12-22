@@ -560,7 +560,14 @@ main .service p {
 }
 .solar[data-clock="frame"] :is(.wheel, .billboard) {
   animation: none;
+}
+.solar :is(.wheel, .billboard) {
   will-change: transform;
+}
+@media (max-width: 1024px), (pointer: coarse), (hover: none) {
+  .art .shield img { inset: 0; object-fit: contain; }
+  .art .corona::after { animation: none; }
+  .art .dust span:nth-child(even) { display: none; }
 }
 @media (max-width: 767px) {
   .hero .art {

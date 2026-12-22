@@ -35,7 +35,7 @@ export default function Header() {
           ))}
         </nav>
         <Link className="btn" href="/contact" onClick={() => set(false)}>
-          <MessageCircle size={18} /> Talk to Rishab
+          <MessageCircle size={18} /> Talk to Rohit
         </Link>
         <button
           className="md:hidden"

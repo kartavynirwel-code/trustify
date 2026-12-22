@@ -1,6 +1,7 @@
 "use client";
 import { CarFront, HeartPulse, House, Motorbike } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { prefersLightweightRendering } from "./heroDevice";
 import { motion } from "framer-motion";
 
 // One 3D plane carries the moving rail, its light streaks and four billboards.
@@ -8,6 +9,8 @@ import { motion } from "framer-motion";
 export default function OrbitSystem({ reduced }: { reduced: boolean }) {
   const system = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    // Keep the compositor animation running uninterrupted on phones.
+    if (prefersLightweightRendering()) return;
     const node = system.current!;
     const wheels = node.querySelectorAll<HTMLElement>(".wheel");
     const icons = node.querySelectorAll<HTMLElement>(".billboard");
