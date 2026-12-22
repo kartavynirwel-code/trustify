@@ -58,6 +58,9 @@ export default async function Product({
         <Link className="btn" href={"/quote?type=" + types[index]}>
           Get a quote <ArrowRight size={18} />
         </Link>
+        <Link className="btn alt" href={"/finder?type=" + types[index]}>
+          Build a checklist
+        </Link>
         <Link className="btn alt" href="/services">
           All insurance types
         </Link>

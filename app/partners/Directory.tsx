@@ -10,11 +10,13 @@ const insurers = partners.map((text, i) => {
 });
 export default function Directory({
   embedded = false,
+  initial = "",
 }: {
   embedded?: boolean;
+  initial?: string;
 }) {
   const Heading = embedded ? "h3" : "h2";
-  const [query, set] = useState("");
+  const [query, set] = useState(initial);
   const rows = insurers.filter((item) => item.key.includes(compact(query)));
   return (
     <>

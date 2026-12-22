@@ -1,4 +1,5 @@
 "use client";
+import QuickSearch from "./QuickSearch";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, MessageCircle } from "lucide-react";
@@ -34,9 +35,12 @@ export default function Header() {
             </Link>
           ))}
         </nav>
-        <Link className="btn" href="/contact" onClick={() => set(false)}>
-          <MessageCircle size={18} /> Talk to Rohit
-        </Link>
+        <div className="header-tools">
+          <QuickSearch closeMenu={() => set(false)} />
+          <Link className="btn" href="/contact" onClick={() => set(false)}>
+            <MessageCircle size={18} /> Talk to Rohit
+          </Link>
+        </div>
         <button
           className="md:hidden"
           aria-label="Toggle navigation"

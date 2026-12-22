@@ -1,7 +1,7 @@
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
-import { useEffect } from "react";
-import { Shape, Path, PointLight } from "three";
+import { useEffect, useRef } from "react";
+import { Shape, Path, PointLight, Group, MathUtils } from "three";
 type Props = {
   done: (b: boolean) => void;
 };
@@ -58,8 +58,21 @@ const layers: [
 ];
 function Model({ done }: Props) {
   const { gl, invalidate, scene } = useThree();
+  const model = useRef<Group>(null);
+  const target = useRef({ x: 0.055, y: -0.22 });
+  useFrame((_, delta) => {
+    if (!model.current) return;
+    const r = model.current.rotation;
+    // Limit the angle and only request frames while the model is settling.
+    r.x = MathUtils.damp(r.x, target.current.x, 9, delta);
+    r.y = MathUtils.damp(r.y, target.current.y, 9, delta);
+    if (
+      Math.abs(target.current.x - r.x) + Math.abs(target.current.y - r.y) >
+      0.0001
+    )
+      invalidate();
+  });
   useEffect(() => {
-    // Keep the geometry fixed. A small highlight follows the pointer without reprojecting the shield.
     const light = scene.getObjectByName("keyLight") as PointLight;
     const canvas = gl.domElement;
     const zone = canvas.closest(".art");
@@ -67,6 +80,22 @@ function Model({ done }: Props) {
       const e = event as PointerEvent;
       if (e.pointerType !== "mouse" || !light) return;
       const bounds = canvas.getBoundingClientRect();
+      target.current.x =
+        0.055 +
+        MathUtils.clamp(
+          (e.clientY - bounds.top) / bounds.height - 0.5,
+          -0.5,
+          0.5,
+        ) *
+          0.28;
+      target.current.y =
+        -0.22 +
+        MathUtils.clamp(
+          (e.clientX - bounds.left) / bounds.width - 0.5,
+          -0.5,
+          0.5,
+        ) *
+          0.46;
       light.position.x =
         3 +
         Math.max(
@@ -75,6 +104,11 @@ function Model({ done }: Props) {
         );
       invalidate();
     }
+    const reset = () => {
+      target.current = { x: 0.055, y: -0.22 };
+      if (light) light.position.x = 3;
+      invalidate();
+    };
     const lost = () => done(false);
     const restored = () => {
       invalidate();
@@ -85,17 +119,19 @@ function Model({ done }: Props) {
       done(true);
     });
     zone?.addEventListener("pointermove", move);
+    zone?.addEventListener("pointerleave", reset);
     canvas.addEventListener("webglcontextlost", lost);
     canvas.addEventListener("webglcontextrestored", restored);
     return () => {
       cancelAnimationFrame(frame);
       zone?.removeEventListener("pointermove", move);
+      zone?.removeEventListener("pointerleave", reset);
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", restored);
     };
   }, [gl, invalidate, scene, done]);
   return (
-    <group rotation={[0.055, -0.22, -0.04]}>
+    <group ref={model} rotation={[0.055, -0.22, -0.04]}>
       {layers.map(([shape, k, z, depth, b, color, metal, emissive], i) => (
         <mesh
           key={i}

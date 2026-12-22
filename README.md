@@ -136,4 +136,19 @@ Local copies of insurer marks used for identification. Trademarks belong to thei
 
 ## Solar orbit hero
 
-The four glass icons follow a continuously rotating 3D plane with a 9-second period. An inverse rotation keeps each symbol upright. Perspective makes the near icons larger and the far ones smaller. The orbit has no on-screen controls. It runs independently of WebGL so it works with the fallback shield too. Reduced motion slows the orbit to 14 seconds and disables secondary effects. CSS starts the orbit before hydration. On phones it keeps running without switching animation engines. On larger pointer-equipped desktops a shared animation frame clock takes over. The central WebGL shield stays fixed with pointer lighting.
+The four glass icons follow a continuously rotating 3D plane with a 9-second period. An inverse rotation keeps each symbol upright. Perspective makes the near icons larger and the far ones smaller. The orbit has no on-screen controls. It runs independently of WebGL so it works with the fallback shield too. Reduced motion slows the orbit to 14 seconds and disables secondary effects. CSS starts the orbit before hydration. On phones it keeps running without switching animation engines. On larger pointer-equipped desktops a shared animation frame clock takes over. On supported desktops, the shield tilts through a limited arc and the light tracks the pointer. The model settles back to centre on pointer exit and renders on demand.
+
+## Visitor tools and animation
+
+- Open /finder, or select Build a checklist on a service page. Three choices generate four questions locally. The visitor can copy the text or open a prefilled WhatsApp conversation. No quote, insurer decision or premium is generated. The WhatsApp button requires OWNER_WHATSAPP_NUMBER. The visitor controls sending. DEMO_MODE continues to govern automated messages.
+- In /renew, choose an expiry date and a lead time to download a calendar event. The review date is calculated from the Indian date at page load and moves to today if the lead time has passed. Import the file into a calendar and set its notifications there. This feature is independent of admin reminders and does not upload the date.
+- Open the header search with its icon, Ctrl+K or Command+K. Try “bike”, “calendar” or “Reliance”. Use the arrow keys and Enter to open a result. Escape closes the dialog.
+- Service cards, support links, partner tiles and the Indore story slide in once from opposite sides as they enter view. Offscreen entry effects do not run when motion is reduced. The first screen and content rendered with JavaScript disabled remain visible. Product renders and the Earth illustration are local WebP files.
+
+## Project design resources
+
+The .agents/skills folder is part of the project source. Keep it when extracting the archive. No global assistant settings or runtime model installation is required.
+
+- [React Bits](https://github.com/DavidHDev/react-bits) at 7fe393495a743d9ffa48665818c5a60ff99b77bc provided the SpotlightCard reference. Trustify uses a lightweight single-link adaptation with pointer lighting and a keyboard focus ring. The project-specific guide and license are in .agents/skills/react-bits and licenses/React-Bits.md.
+- [MotionSites](https://github.com/Motionsites-AI/claude-skill) at a57e6d245ec4982fd804db5ac38711569bdfd094 informed glass surfaces, lighting and the screenshot review. The local edition includes adapted instructions and the MIT reference documents. Original design collections and media stay upstream.
+- The [Unsloth Studio](https://github.com/unslothai/unsloth) image-prompting skill guided the art direction for the six objects and the orbital background. Its unmodified instructions and license files are under .agents/skills/image-prompting. This is an authoring resource only. No customer information goes to an AI model.

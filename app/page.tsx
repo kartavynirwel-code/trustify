@@ -11,12 +11,11 @@ import {
 import Directory from "./partners/Directory";
 import Services from "@/components/Services";
 import Hero from "@/components/Hero";
-import Waves from "@/components/Waves";
 export default function Home() {
   return (
     <>
       <section className="sky">
-        <Waves />
+        <div className="horizon" aria-hidden="true" />
         <div className="wrap hero">
           <div className="copy">
             <span className="eyebrow">
@@ -28,13 +27,13 @@ export default function Home() {
               <em>One Trusted Name</em>
             </h1>
             <p>
-              Explore cover from 19 insurance partners with Rohit Sareen by
-              your side, from your first policy to your next claim.
+              Compare cover from 19 insurers with Rohit Sareen. Get help
+              choosing a policy, renewing it or making a claim.
             </p>
             <div className="actions">
-              <a href="#insurance" className="btn">
-                Explore insurance <ArrowRight size={19} />
-              </a>
+              <Link href="/finder" className="btn">
+                Find my cover <ArrowRight size={19} />
+              </Link>
               <Link className="btn alt" href="/renew">
                 <RefreshCw size={17} />
                 Renew a policy
