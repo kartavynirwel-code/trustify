@@ -7,7 +7,13 @@ export default async function Quote({
   searchParams: Promise<{ type?: string }>;
 }) {
   return (
-    <Page art="quote" split label="Plan comparison" title="Request a quote">
+    <Page
+      description="Tell Rishab what you want to insure. You can review your request in WhatsApp before sending it."
+      art="quote"
+      split
+      label="Plan comparison"
+      title="Request a quote"
+    >
       <Enquiry initial={(await searchParams).type || "Motor"} url={contact()} />
     </Page>
   );

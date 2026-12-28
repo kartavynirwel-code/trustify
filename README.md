@@ -1,6 +1,6 @@
 # Trustify
 
-A single Next.js App Router application for Rishab Sareen. The TypeScript project uses Tailwind CSS, Framer Motion, React Three Fiber and drei. Fonts are bundled locally. The supplied WebP was losslessly converted to PNG at the original dimensions. The hero uses an extruded shield, raised check, studio lights, animated orbits and a lazy-loaded WebGL scene. The fallback is a still render of the same model. Phones, touch-first screens and viewports up to 1024px use the preloaded still shield from the first frame, keeping the 3D orbit independent of WebGL startup. Reduced motion, data saver, constrained hardware and unavailable WebGL also select the still artwork.
+A single Next.js App Router application for Rishab Sareen. The TypeScript project uses Tailwind CSS, Framer Motion, React Three Fiber and drei. Fonts are bundled locally. The supplied WebP was losslessly converted to PNG at the original dimensions. The homepage uses a locally generated family illustration, encoded as WebP. The About page uses an extruded shield, raised check, studio lights, animated orbits and a lazy-loaded WebGL scene. The fallback is a still render of the same model. Phones, touch-first screens and viewports up to 1024px use the preloaded still shield from the first frame, keeping the 3D orbit independent of WebGL startup. Reduced motion, data saver, constrained hardware and unavailable WebGL also select the still artwork.
 
 ## Run locally
 
@@ -134,16 +134,17 @@ Local copies of insurer marks used for identification. Trademarks belong to thei
 - [indusind.avif](https://www.kabraconsultancy.com/assets/images/partners/indusind-general-insurance.avif)
 - [magma.svg](https://www.magmainsurance.com/documents/5553002/0/Magma+Logo_0424+208X48+px.svg/633a6028-0d82-2e1a-eece-d0a9941e4a86?t=1735814746303)
 
-## Solar orbit hero
+## Design and motion
 
-The four glass icons follow a continuously rotating 3D plane with an 18-second period on desktop and a 9-second period on mobile. An inverse rotation keeps each symbol upright. Perspective makes the near icons larger and the far ones smaller. The orbit has no on-screen controls. It runs independently of WebGL so it works with the fallback shield too. Reduced motion slows the orbit to 28 seconds on desktop and 14 seconds on mobile and disables secondary effects. CSS runs both rotations on phones and desktops from first paint. When the hero leaves the viewport, its motion pauses until it returns. On supported desktops, the shield tilts through a limited arc and the light tracks the pointer. The model settles back to centre on pointer exit and renders on demand.
+The warm homepage uses a responsive illustration and direct links to quotes and renewals. The About page preserves the orbit with lightweight CSS satellites and a lazy desktop WebGL shield. Reduced motion disables the rotation and scroll entrances. Partner search covers all 19 insurers including former names. The home preview can be expanded, and /partners shows the entire directory.
 
 ## Visitor tools and animation
 
 - Open /finder, or select Build a checklist on a service page. Three choices generate four questions locally. The visitor can copy the text or open a prefilled WhatsApp conversation. No quote, insurer decision or premium is generated. The WhatsApp button uses the public contact number described above. The visitor controls sending. DEMO_MODE continues to govern automated messages.
 - In /renew, choose an expiry date and a lead time to download a calendar event. The review date is calculated from the Indian date at page load and moves to today if the lead time has passed. Import the file into a calendar and set its notifications there. This feature is independent of admin reminders and does not upload the date.
 - Open the header search with its icon, Ctrl+K or Command+K. Try “bike”, “calendar” or “Reliance”. Use the arrow keys and Enter to open a result. Escape closes the dialog.
-- Service cards, support links, partner tiles and the Indore story slide in from opposite sides once a row enters the viewport. Desktop side cards travel 52 px over 950 ms with a 65 ms stagger. They become opaque early so the last part of the slide is visible. Phones use a 410 ms slide and skip missed rows on fast flings. Reduced motion limits desktop travel to 10 px and uses a 240 ms fade without sliding on phones. No URL parameter is required. The first screen and content rendered with JavaScript disabled remain visible. Product renders and the Earth illustration are local WebP files.
+- Off-screen cards use a small, one-time side entrance. They remain accessible without JavaScript. On desktop, the insurance illustrations respond to pointer position.
+- In the signed-in dashboard, search policy records by name, policy, insurer, phone or cover type, or filter by expiry. Filters only affect the policy list. The announcement action still addresses all opted-in customers and requires confirmation.
 
 ## Project design resources
 

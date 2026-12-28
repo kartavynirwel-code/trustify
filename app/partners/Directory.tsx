@@ -17,6 +17,7 @@ export default function Directory({
 }) {
   const Heading = embedded ? "h3" : "h2";
   const [query, set] = useState(initial);
+  const [expanded, showAll] = useState(false);
   const rows = insurers.filter((item) => item.key.includes(compact(query)));
   return (
     <>
@@ -37,27 +38,39 @@ export default function Directory({
           )}
         </div>
         <span role="status">
-          {rows.length} of {insurers.length} partners
+          {query ? rows.length + " of " : ""}
+          {insurers.length} partners
         </span>
       </div>
       <ul className="directory">
-        {rows.map(({ name, old, src }) => (
-          <li className="glass" key={name}>
-            <div className="mark">
-              <img
-                alt=""
-                loading={embedded ? "lazy" : "eager"}
-                src={"/partners/" + src}
-                draggable={false}
-              />
-            </div>
-            <div>
-              <Heading>{name}</Heading>
-              {old && <p>Formerly {old}</p>}
-            </div>
-          </li>
-        ))}
+        {(embedded && !query && !expanded ? rows.slice(0, 6) : rows).map(
+          ({ name, old, src }) => (
+            <li className="glass" key={name}>
+              <div className="mark">
+                <img
+                  alt=""
+                  loading={embedded ? "lazy" : "eager"}
+                  src={"/partners/" + src}
+                  draggable={false}
+                />
+              </div>
+              <div>
+                <Heading>{name}</Heading>
+                {old && <p>Formerly {old}</p>}
+              </div>
+            </li>
+          ),
+        )}
       </ul>
+      {embedded && !query && (
+        <button
+          className="more"
+          aria-expanded={expanded}
+          onClick={() => showAll(!expanded)}
+        >
+          {expanded ? "Show fewer partners" : "Show all 19 partners"}
+        </button>
+      )}
       {!rows.length && (
         <div className="glass panel">
           <p>No matching insurer found. Try a shorter name.</p>

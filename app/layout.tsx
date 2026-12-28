@@ -3,13 +3,10 @@ import Phone from "@/components/Phone";
 import "@fontsource-variable/manrope/index.css";
 import "@fontsource-variable/dm-sans/index.css";
 import "./globals.css";
-import "./cinema.css";
-import "./night.css";
-import "./experience.css";
-import "./glass.css";
 import Header from "@/components/Header";
 import Link from "next/link";
 export const metadata = {
+  icons: { icon: "/logo.png" },
   title: "Trustify | All Insurances, One Trusted Name",
   description:
     "Explore motor, health, home, travel and business insurance with Rishab Sareen at Trustify.",
@@ -26,7 +23,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <footer>
           <div className="wrap foot">
             <div>
-              <img src="/logo.png" width="86" height="86" alt="Trustify" />
+              <img
+                className="rounded-xl"
+                src="/logo.png"
+                width="86"
+                height="86"
+                alt="Trustify"
+              />
               <span>Indore, Madhya Pradesh</span>
             </div>
             <div>
@@ -56,7 +59,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <div>
               <strong>Trustify</strong>
               <Link prefetch={false} href="/about">
-                Our story
+                About us
               </Link>
               <Link prefetch={false} href="/contact">
                 Talk to Rishab

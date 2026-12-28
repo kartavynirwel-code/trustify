@@ -19,6 +19,8 @@ export default function Admin({
     [error, setError] = useState(""),
     [results, setResults] = useState<Result[]>([]),
     [links, setLinks] = useState<Record<string, string>>({});
+  const [filter, setFilter] = useState("");
+  const [period, setPeriod] = useState("all");
   async function run(action: string, fields: Record<string, unknown> = {}) {
     setBusy(true);
     setError("");
@@ -76,56 +78,103 @@ export default function Admin({
       </form>
     );
   const count = rows.filter((c) => c.whatsappOptIn).length;
+  const visible = rows.filter((c) => {
+    const match = [c.name, c.policyNumber, c.insurer, c.phone, c.policyType]
+      .join(" ")
+      .toLowerCase()
+      .includes(filter.trim().toLowerCase());
+    return (
+      match &&
+      (period === "all" ||
+        (period === "expired"
+          ? c.days < 0
+          : c.days >= 0 && c.days <= Number(period)))
+    );
+  });
   return (
     <>
       <button className="btn alt" disabled={busy} onClick={() => run("logout")}>
         Sign out
       </button>
-      <form
-        className="glass panel"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const message = new FormData(e.currentTarget).get("message");
-          if (
-            confirm(
-              "Send this announcement to " +
-                count +
-                " opted-in customers?\n" +
-                message,
+      <details className="broadcast">
+        <summary>Message all opted-in customers ({count})</summary>
+        <form
+          className="glass panel"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const message = new FormData(e.currentTarget).get("message");
+            if (
+              confirm(
+                "Send this announcement to " +
+                  count +
+                  " opted-in customers?\n" +
+                  message,
+              )
             )
-          )
-            run("broadcast", { message, confirm: true });
-        }}
-      >
-        <label>
-          Announcement · {count} recipients
-          <input required name="message" maxLength={500} />
-        </label>
-        <button disabled={busy} className="btn">
-          Message all opted-in customers
-        </button>
-        {results[0]?.id && results.length > 1 && (
-          <p role="status">
-            {results.filter((r) => r.ok).length} successful ·{" "}
-            {results.filter((r) => !r.ok).length} failed. See each policy below.
-          </p>
-        )}
-      </form>
+              run("broadcast", { message, confirm: true });
+          }}
+        >
+          <label>
+            Announcement · {count} recipients
+            <input required name="message" maxLength={500} />
+          </label>
+          <button disabled={busy} className="btn">
+            Message all opted-in customers
+          </button>
+          {results[0]?.id && results.length > 1 && (
+            <p role="status">
+              {results.filter((r) => r.ok).length} successful ·{" "}
+              {results.filter((r) => !r.ok).length} failed. See each policy
+              below.
+            </p>
+          )}
+        </form>
+      </details>
       <p role="alert" className="sticky top-0 bg-white text-red-800 z-10">
         {error}
       </p>
-      <h2 className="mt-9!">Upcoming expiries</h2>
+      <h2 className="mt-9!">Policy records</h2>
       <p>
         Save &amp; Send creates a new 7-day quote link. Previous links remain
         valid until expiry. Copy the link before leaving this page.
       </p>
+      <div className="filters">
+        <label>
+          Search policies
+          <input
+            type="search"
+            placeholder="Customer, insurer or policy number"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          />
+        </label>
+        <label>
+          Expiry
+          <select value={period} onChange={(e) => setPeriod(e.target.value)}>
+            <option value="all">All dates</option>
+            <option value="7">Within 7 days</option>
+            <option value="30">Within 30 days</option>
+            <option value="expired">Expired</option>
+          </select>
+        </label>
+        <p role="status">
+          {visible.length} of {rows.length} policies
+        </p>
+      </div>
       <div className="grid lg:grid-cols-2 gap-4 mt-6">
-        {rows.map((c) => {
+        {visible.map((c) => {
           const result = results.find((r) => r.id === c.id);
           return (
             <article key={c.id} className="glass min-w-0">
               <small>
-                {display(c.expiryDate)} · {c.days} days left
+                {display(c.expiryDate)} ·{" "}
+                {c.days < 0
+                  ? "Expired"
+                  : c.days === 0
+                    ? "Expires today"
+                    : c.days === 1
+                      ? "1 day left"
+                      : c.days + " days left"}
               </small>
               <h3 className="mt-3">
                 {c.name} · {c.policyType}

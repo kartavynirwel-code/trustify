@@ -105,7 +105,7 @@ export default function Enquiry({
         {url ? (
           <>
             <MessageCircle size={18} />
-            Send via WhatsApp
+            Continue to WhatsApp
           </>
         ) : (
           "Prepare message"

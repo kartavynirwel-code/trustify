@@ -26,6 +26,13 @@ export default async function Dashboard() {
     : null;
   return (
     <Page
+      art={logged ? undefined : "quote"}
+      split={!logged}
+      description={
+        logged
+          ? undefined
+          : "Sign in to review upcoming renewals, prepare quotations and manage customer messages."
+      }
       title={logged ? "Policy renewals" : "Owner sign in"}
       label={"Trustify admin" + (demo() ? " · Demo mode" : "")}
     >

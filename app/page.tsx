@@ -1,103 +1,115 @@
 import Link from "next/link";
-import { ArrowRight, Compass, ArrowUpRight, RefreshCw } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  RefreshCw,
+  ShieldCheck,
+  Headset,
+  Compass,
+} from "lucide-react";
 import Directory from "./partners/Directory";
 import Services from "@/components/Services";
-import Hero from "@/components/Hero";
+
 export default function Home() {
   return (
     <>
-      <section className="sky">
-        <div className="horizon" aria-hidden="true" />
-        <div className="wrap hero">
-          <div className="copy">
-            <span className="eyebrow">
-              <i /> Insurance guidance across India
-            </span>
+      <section className="sunny">
+        <div className="wrap welcome">
+          <div className="intro">
+            <div className="region">
+              <ShieldCheck size={19} /> Insurance guidance across India
+            </div>
             <h1>
               All Insurances,
               <br />
-              <em>One Trusted Name</em>
+              One{" "}
+              <span>
+                Trusted
+                <svg
+                  viewBox="0 0 235 15"
+                  aria-hidden="true"
+                  preserveAspectRatio="none"
+                >
+                  <path
+                    d="M3 13 Q95 -7 230 8 Q235 9 229 11 Q109 6 4 15Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </span>{" "}
+              Name.
             </h1>
             <p>
-              Compare cover from 19 insurers with Rishab Sareen. Get help
-              choosing a policy, renewing it or making a claim.
+              Compare policies from 19 insurers with Rishab Sareen by your side,
+              from your first quote to your next claim.
             </p>
             <div className="actions">
-              <a href="#insurance" className="btn">
-                Explore insurance <ArrowRight size={19} />
-              </a>
-              <Link prefetch={false} className="btn alt" href="/renew">
-                <RefreshCw size={17} />
-                Renew a policy
+              <Link href="/quote" className="btn">
+                Get a quote <ArrowRight size={19} />
+              </Link>
+              <Link href="/renew" className="btn alt">
+                <RefreshCw size={17} /> Renew a policy
               </Link>
             </div>
           </div>
-          <Hero />
+          <img
+            className="family"
+            src="/family.webp"
+            alt="A family outside their home with their car"
+            width="1536"
+            height="1024"
+            fetchPriority="high"
+          />
         </div>
       </section>
-      <section id="insurance" className="wrap blockspace">
-        <div className="collection-heading">
-          <div>
-            <small>Explore insurance</small>
-            <h2>
-              Protect <em>what matters.</em>
-            </h2>
-          </div>
-          <Link prefetch={false} className="choose-link" href="/finder">
-            <Compass size={21} /> Find my cover <ArrowRight size={17} />
+      <section id="insurance" className="wrap section">
+        <div className="row">
+          <h2>Explore insurance</h2>
+          <Link className="textlink" href="/finder">
+            <Compass size={19} /> Find my cover <ArrowRight size={17} />
           </Link>
         </div>
         <Services />
       </section>
-      <section className="wrap support">
-        {(
-          [
-            [
-              "renew",
-              "Renew a policy",
-              "Review your current cover and check what’s changed.",
-              "/renew",
-            ],
-            [
-              "claim",
-              "Get claim support",
-              "Find out who to contact and what to keep handy.",
-              "/claims",
-            ],
-            [
-              "chat",
-              "Ask Rishab",
-              "Talk through a policy term or compare your options.",
-              "/contact",
-            ],
-          ] as const
-        ).map(([art, title, desc, href]) => (
-          <Link prefetch={false} key={String(href)} href={String(href)}>
-            <img src={"/cover/" + art + ".webp"} alt="" loading="lazy" />
-            <h3>{String(title)}</h3>
-            <p>{String(desc)}</p>
-            <ArrowUpRight className="corner" />
-          </Link>
-        ))}
-      </section>
-      <section
-        id="partners"
-        className="wrap home-network"
-        aria-labelledby="network-heading"
-      >
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <small>Our network</small>
-            <h2 id="network-heading">
-              Insurance <em>partners.</em>
-            </h2>
+      <section className="help">
+        <div className="wrap section">
+          <h2>Already have a policy?</h2>
+          <div className="support">
+            {[
+              {
+                Icon: RefreshCw,
+                title: "Renew a policy",
+                desc: "Check your expiry date and set a calendar reminder.",
+                href: "/renew",
+              },
+              {
+                Icon: ShieldCheck,
+                title: "Get claim support",
+                desc: "Find out who to contact and what details to keep handy.",
+                href: "/claims",
+              },
+              {
+                Icon: Headset,
+                title: "Ask Rishab",
+                desc: "Get help understanding a policy term or comparing quotes.",
+                href: "/contact",
+              },
+            ].map(({ Icon, title, desc, href }) => (
+              <Link key={href} href={href}>
+                <Icon />
+                <h3>
+                  {title} <ArrowUpRight size={19} />
+                </h3>
+                <p>{desc}</p>
+              </Link>
+            ))}
           </div>
-          <Link
-            prefetch={false}
-            className="inline-flex items-center gap-2 font-bold text-[#6cffe2]"
-            href="/partners"
-          >
-            View directory <ArrowUpRight size={18} />
+        </div>
+      </section>
+      <section className="wrap section" id="partners">
+        <div className="row">
+          <h2>Insurance partners</h2>
+          <Link className="textlink" href="/partners">
+            View directory <ArrowRight size={17} />
           </Link>
         </div>
         <Directory embedded />

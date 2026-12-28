@@ -47,13 +47,13 @@ export default function Services() {
               <h3>{type}</h3>
               <p>{descriptions[i]}</p>
               <span>
-                Explore <ArrowUpRight aria-hidden size={17} />
+                <ArrowUpRight aria-hidden size={17} />
               </span>
             </div>
             <div className="product-stage" aria-hidden>
               <img
                 src={"/cover/" + slug + ".webp"}
-                loading="lazy"
+                loading="eager"
                 alt=""
                 draggable={false}
               />
