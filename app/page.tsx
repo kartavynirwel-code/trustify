@@ -1,3 +1,4 @@
+import { CallButton } from "@/components/Callback";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -69,6 +70,13 @@ export default function Home() {
           </Link>
         </div>
         <Services />
+        <div className="call-strip">
+          <div>
+            <h3>Prefer to talk it through?</h3>
+            <p>Choose a time for Rishab to call you about your cover.</p>
+          </div>
+          <CallButton source="Home" />
+        </div>
       </section>
       <section className="help">
         <div className="wrap section">
@@ -113,6 +121,35 @@ export default function Home() {
           </Link>
         </div>
         <Directory embedded />
+      </section>
+      <section className="wrap common">
+        <h2>Common questions</h2>
+        <div>
+          <details>
+            <summary>How can I compare two policies?</summary>
+            <p>
+              Use the <Link href="/finder">cover finder</Link> to build a
+              checklist. Ask about exclusions, deductibles and claim conditions
+              alongside the premium.
+            </p>
+          </details>
+          <details>
+            <summary>Can I set a renewal reminder?</summary>
+            <p>
+              Choose your expiry date on the{" "}
+              <Link href="/renew">renewal page</Link> and save the downloaded
+              event to your calendar. The date stays on your device.
+            </p>
+          </details>
+          <details>
+            <summary>Does a callback request register a claim?</summary>
+            <p>
+              No. Report a claim directly to your insurer using the instructions
+              in your policy. For help preparing, visit{" "}
+              <Link href="/claims">claim support</Link>.
+            </p>
+          </details>
+        </div>
       </section>
     </>
   );

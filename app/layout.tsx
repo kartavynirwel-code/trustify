@@ -1,8 +1,11 @@
+import Callback from "@/components/Callback";
+import "./globals.css";
+import "./leads.css";
 import Reveal from "@/components/Reveal";
 import Phone from "@/components/Phone";
 import "@fontsource-variable/manrope/index.css";
 import "@fontsource-variable/dm-sans/index.css";
-import "./globals.css";
+
 import Header from "@/components/Header";
 import Link from "next/link";
 export const metadata = {
@@ -20,6 +23,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           {children}
           <Reveal />
         </main>
+        <Callback />
         <footer>
           <div className="wrap foot">
             <div>

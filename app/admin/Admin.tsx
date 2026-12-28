@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import type { Customer } from "@/lib/customers";
 import { display } from "@/lib/dates";
@@ -93,9 +94,18 @@ export default function Admin({
   });
   return (
     <>
-      <button className="btn alt" disabled={busy} onClick={() => run("logout")}>
-        Sign out
-      </button>
+      <div className="actions">
+        <Link className="btn" href="/admin/leads">
+          Callback requests →
+        </Link>
+        <button
+          className="btn alt"
+          disabled={busy}
+          onClick={() => run("logout")}
+        >
+          Sign out
+        </button>
+      </div>
       <details className="broadcast">
         <summary>Message all opted-in customers ({count})</summary>
         <form

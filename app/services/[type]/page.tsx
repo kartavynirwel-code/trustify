@@ -1,3 +1,4 @@
+import { CallButton } from "@/components/Callback";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { types } from "@/lib/catalog";
@@ -73,6 +74,7 @@ export default async function Product({
         Benefits and exclusions depend on the insurer and the wording of your
         policy.
       </p>
+      <CallButton source="Service" />
     </Page>
   );
 }

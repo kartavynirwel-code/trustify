@@ -1,3 +1,4 @@
+import { CallButton } from "@/components/Callback";
 import Phone from "@/components/Phone";
 import Enquiry from "@/components/Enquiry";
 import Page from "@/components/Page";
@@ -16,6 +17,7 @@ export default function Contact() {
         <Phone />
       </div>
       <Enquiry url={contact()} />
+      <CallButton source="Contact" />
     </Page>
   );
 }

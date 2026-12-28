@@ -103,7 +103,30 @@ Formatted INR amount, customer name, policy number, Razorpay payment ID (in posi
 
 Treat the URL as a bearer credential. It is signed, not encrypted. Only share it privately. The checkout page exposes the name, insurer, policy category, final four policy characters and price to the holder. It sends no full customer record. Exclude payment URLs from analytics and redact them from infrastructure logs. Changing PAYMENT_LINK_SECRET invalidates existing links and prevents reconciliation of pending orders signed with the old key. Plan key rotation accordingly.
 
-## Adding durable storage
+## Callback requests and the lead inbox
+
+Use Node 24 or Node 22.13+ for the local SQLite demo. For a local test, keep DEMO_MODE=true and DATABASE_URL empty with the configured localhost origin. Use fictional contact details. Local requests persist in .trustify/demo.sqlite, including across restarts. Never commit, upload or serve this folder.
+
+1. Spend 30 focused seconds browsing Home, insurance services, Partners or About. A small dismissible invitation appears once per tab session. Hidden tabs, idle time after 45 seconds, open dialogs and focused form fields pause the counter. The timer lives in memory and a page reload resets the count. Session storage holds only the offer flag. Visitors can also request a call immediately from Home, a service detail page, Contact or Quote.
+2. Submitting requires a name, Indian mobile number and explicit permission for a callback. The server records the chosen insurance, time preference, entry point, consent wording and submission time. The service detail page suggests the current cover. An active request with the same phone and insurance type keeps its original details. Closing or converting it allows a fresh request.
+3. Sign in at /admin and open Callback requests (/admin/leads). Refresh to see new enquiries. Search by phone, cover or name. Select Review to call, change status, save notes, set a follow-up date or permanently delete an enquiry. The Due filter uses India dates. Refresh before retrying a stale edit. Review this inbox manually. No automatic calls, marketing enrolment, WhatsApp messages or outbound notifications are triggered by these requests.
+
+### Hosted setup before accepting leads
+
+1. Create a private PostgreSQL database, for example on Neon. Use a TLS connection trusted by Node. Keep the table inaccessible to public clients. If using Supabase, use a private schema outside the exposed Data API schemas and configure the database role's search path accordingly. Restrict the runtime role to the required table operations.
+2. Provide DATABASE_URL to a trusted setup shell through its environment or a private .env.local file. Use a role with table creation permission for this step. Run the following once per database. Repeating it is safe.
+
+```sh
+npm ci
+npm run setup:leads
+```
+
+3. Set the pooled runtime DATABASE_URL as a server secret alongside ADMIN_PASSWORD and SESSION_SECRET on the host. Set NEXT_PUBLIC_SITE_URL to the exact public origin and redeploy. Never prefix the database secret with NEXT_PUBLIC_. Use a separate database for previews. With a database configured, submissions persist even in demo messaging mode. Missing hosted storage returns an error with a direct contact option.
+4. Submit a synthetic request, check the inbox and delete the test entry. Configure host rate limits for POST /api/leads as the built-in throttle is per process. Set a retention period, remove expired contacts and keep medical or identity documents out of notes. The inbox currently loads the full list for small teams. Add server pagination before scaling.
+
+This database covers callback requests only. Policy fixtures, payment handling and scheduled reminders remain separate.
+
+## Adding durable storage for policies and payments
 
 - Keep the asynchronous customers(today) and customer(id) repository boundary in lib/customers.ts. Replace the fixture import there with a server-only pooled PostgreSQL adapter. Use one stable record per policy, fixed DATE values, E.164 telephone numbers, current opt-in state and a consent audit trail. Keep the admin checks and signed checkout boundary intact. Do not put private records in source control.
 - Add quotes with unique receipts, amounts in paise, order IDs, expiry and lifecycle state. Save the quote before sending. At present only the token and provider order carry the saved price. A new Save & Send creates a distinct quote. Older links stay valid until expiry and cannot be individually revoked. Add a transactional active-quote check before accepting payments.

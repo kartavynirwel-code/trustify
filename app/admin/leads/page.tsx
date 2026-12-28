@@ -1,0 +1,38 @@
+import { cookies } from "next/headers";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { authenticated } from "@/lib/security";
+import { listLeads } from "@/lib/leads";
+import Inbox from "./Inbox";
+
+export const metadata = {
+  title: "Callback requests | Trustify",
+  robots: { index: false, follow: false },
+};
+export default async function Leads() {
+  if (!authenticated((await cookies()).get("trustify")?.value))
+    redirect("/admin");
+  const rows = await listLeads().catch(() => null);
+  return (
+    <section className="inner">
+      <div className="wrap">
+        <Link className="crumb" href="/admin">
+          ← Policy dashboard
+        </Link>
+        <h1>Callback requests</h1>
+        <p className="lead-intro">
+          Visitors requested a call about their enquiry. Marketing permission is
+          separate.
+        </p>
+        {rows ? (
+          <Inbox rows={rows} />
+        ) : (
+          <p role="alert">
+            Lead storage is unavailable. Check DATABASE_URL and run the lead
+            setup script before accepting requests.
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}

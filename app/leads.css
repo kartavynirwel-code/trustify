@@ -1,0 +1,245 @@
+.call-strip,
+.common,
+.ticket-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.call-strip {
+  background: #fff6d6;
+  border-radius: 21px;
+  padding: 25px 30px;
+  margin-top: 22px;
+}
+.call-strip p {
+  margin-top: 5px;
+}
+.call-button,
+.call-offer button,
+.call-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: var(--green);
+  font-weight: 750;
+}
+.call-button {
+  margin-top: 18px;
+  padding: 12px 18px;
+  border-radius: 32px;
+  border: 1px solid currentColor;
+}
+.call-button:hover {
+  background: #e3f6ef;
+}
+.call-strip .call-button {
+  margin: 0;
+  background: var(--ink);
+  color: white;
+  flex: none;
+}
+.call-strip .call-button:hover {
+  background: var(--green);
+}
+.common {
+  align-items: start;
+  padding: 45px 0 68px;
+  border-top: 1px solid var(--line);
+}
+.common > div {
+  flex: 0 1 57%;
+}
+.common details {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+}
+.common summary,
+.ticket summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.common summary {
+  font-size: 18px;
+}
+.common p {
+  margin: 12px 0;
+}
+.common a,
+.call-modal a {
+  color: var(--green);
+  text-decoration: underline;
+}
+.call-offer {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  padding: 22px 37px 19px 21px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 14px 55px #112e4330;
+  display: flex;
+  gap: 13px;
+  z-index: 8;
+  max-width: calc(100vw - 32px);
+  animation: invite 0.4s ease-out;
+}
+@keyframes invite {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.call-offer > svg,
+.call-modal [role="status"] svg {
+  color: var(--green);
+  flex: none;
+}
+.call-offer strong {
+  font-size: 18px;
+}
+.call-offer p {
+  font-size: 14px;
+  margin: 4px 0 9px;
+}
+.call-close {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 36px;
+  height: 36px;
+}
+.call-modal {
+  margin: auto;
+  background: white;
+  color: var(--ink);
+  border: none;
+  padding: 30px;
+  border-radius: 24px;
+  width: min(94vw, 466px);
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+}
+.call-modal::backdrop {
+  background: #082c4099;
+}
+body:has(.call-modal[open]) {
+  overflow: hidden;
+}
+.call-modal form,
+.call-modal [role="status"],
+.ticket form {
+  display: grid;
+  gap: 15px;
+}
+.call-modal h2 {
+  font-size: 30px;
+  margin: 8px 0 22px;
+}
+.call-modal p {
+  font-size: 14px;
+}
+.call-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.call-consent {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.call-consent input {
+  flex: none;
+  accent-color: var(--green);
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin-top: 2px;
+  padding: 0;
+}
+.lead-intro {
+  margin: 14px 0 20px;
+}
+.ticket {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.ticket summary {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr auto;
+  gap: 16px;
+  padding: 21px;
+  align-items: center;
+}
+.ticket small {
+  display: block;
+  color: var(--body);
+  font-weight: 500;
+}
+.ticket-open {
+  color: var(--green);
+}
+.ticket-open:after {
+  content: " ＋";
+}
+.ticket[open] .ticket-open:after {
+  content: " −";
+}
+.ticket-body {
+  border-top: 1px solid var(--line);
+  padding: 22px;
+  align-items: start;
+}
+.ticket-body > div {
+  display: grid;
+  gap: 20px;
+}
+.ticket form {
+  flex: 1 1 60%;
+  max-width: 630px;
+  min-width: 0;
+}
+.ticket .actions {
+  margin: 0;
+}
+.ticket button[type="button"] {
+  color: #a02525;
+  font-weight: 650;
+}
+@media (max-width: 760px) {
+  .call-strip,
+  .common,
+  .ticket-body {
+    flex-direction: column;
+    align-items: start;
+    gap: 14px;
+  }
+  .call-strip,
+  .call-modal {
+    padding: 22px;
+  }
+  .call-offer {
+    bottom: 16px;
+    right: 16px;
+  }
+  .ticket summary {
+    grid-template-columns: 1fr 1fr;
+    font-size: 15px;
+    padding: 16px;
+  }
+  .ticket form,
+  .common > div {
+    width: 100%;
+  }
+  .ticket-body .call-options {
+    grid-template-columns: 1fr;
+  }
+}

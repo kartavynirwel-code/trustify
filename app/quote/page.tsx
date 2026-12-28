@@ -1,3 +1,4 @@
+import { CallButton } from "@/components/Callback";
 import Enquiry from "@/components/Enquiry";
 import Page from "@/components/Page";
 import { contact } from "@/lib/catalog";
@@ -15,6 +16,7 @@ export default async function Quote({
       title="Request a quote"
     >
       <Enquiry initial={(await searchParams).type || "Motor"} url={contact()} />
+      <CallButton source="Quote" />
     </Page>
   );
 }

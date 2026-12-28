@@ -1,0 +1,3 @@
+Unmodified Unsloth Studio image-prompting skill, bundled separately as an authoring tool.
+https://github.com/unslothai/unsloth/tree/79887c1deea63033864d47c6579a589162e785e7/studio/backend/core/inference/bundled_skills/image-prompting
+See LICENSE.AGPL-3.0 for Studio and LICENSE for the upstream repository.
