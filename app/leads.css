@@ -16,7 +16,6 @@
   margin-top: 5px;
 }
 .call-button,
-.call-offer button,
 .call-close {
   display: inline-flex;
   align-items: center;
@@ -71,38 +70,9 @@
   color: var(--green);
   text-decoration: underline;
 }
-.call-offer {
-  position: fixed;
-  bottom: 22px;
-  right: 22px;
-  padding: 22px 37px 19px 21px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: white;
-  box-shadow: 0 14px 55px #112e4330;
-  display: flex;
-  gap: 13px;
-  z-index: 8;
-  max-width: calc(100vw - 32px);
-  animation: invite 0.4s ease-out;
-}
-@keyframes invite {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-.call-offer > svg,
 .call-modal [role="status"] svg {
   color: var(--green);
   flex: none;
-}
-.call-offer strong {
-  font-size: 18px;
-}
-.call-offer p {
-  font-size: 14px;
-  margin: 4px 0 9px;
 }
 .call-close {
   position: absolute;
@@ -226,10 +196,7 @@ body:has(.call-modal[open]) {
   .call-modal {
     padding: 22px;
   }
-  .call-offer {
-    bottom: 16px;
-    right: 16px;
-  }
+
   .ticket summary {
     grid-template-columns: 1fr 1fr;
     font-size: 15px;
@@ -241,5 +208,22 @@ body:has(.call-modal[open]) {
   }
   .ticket-body .call-options {
     grid-template-columns: 1fr;
+  }
+}
+
+.call-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .call-modal[open] {
+    animation: enterCall 0.28s ease-out;
+  }
+  @keyframes enterCall {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
   }
 }

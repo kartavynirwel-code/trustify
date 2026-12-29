@@ -49,6 +49,11 @@ export default async function Product({
       label="Insurance guide"
       title={types[index] + " insurance"}
     >
+      {type === "health" && (
+        <Link className="choose-link" href="/tools">
+          Compare plans and estimate your premium →
+        </Link>
+      )}
       <div className="guide">
         <article className="glass">
           <h3>{name}</h3>

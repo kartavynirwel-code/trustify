@@ -5,6 +5,9 @@ import { Search, ArrowUpRight, X } from "lucide-react";
 import { partners, types } from "@/lib/catalog";
 
 const options = [
+  ["Compare health policies", "/tools", "benefits plans room rent"],
+  ["Premium estimator", "/tools?tab=premium", "calculator price cost"],
+  ["Family insurance finder", "/tools?tab=family", "parents age children"],
   ["Find my cover", "/finder", "checklist compare"],
   ["Renew a policy", "/renew", "calendar reminder expiry"],
   ["Claim support", "/claims", "help"],

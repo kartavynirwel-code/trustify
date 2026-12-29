@@ -1,6 +1,7 @@
 import Callback from "@/components/Callback";
 import "./globals.css";
 import "./leads.css";
+import "./tools.css";
 import Reveal from "@/components/Reveal";
 import Phone from "@/components/Phone";
 import "@fontsource-variable/manrope/index.css";

@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowRight, CheckCircle, Headset, PhoneCall, X } from "lucide-react";
+import { ArrowRight, CheckCircle, PhoneCall, X } from "lucide-react";
 import Link from "next/link";
 import { types } from "@/lib/catalog";
 import { interests, times, consentText } from "@/lib/leadTypes";
 
-type Source = "Prompt" | "Footer" | "Home" | "Service" | "Quote" | "Contact";
+type Source = "Prompt" | "Tools" | "Home" | "Service" | "Quote" | "Contact";
 export function CallButton({ source }: { source: Source }) {
   return (
     <button
@@ -26,8 +26,7 @@ export function CallButton({ source }: { source: Source }) {
 const key = "trustify:call-offer";
 export default function Callback() {
   const path = usePathname();
-  const [offer, setOffer] = useState(false),
-    [busy, setBusy] = useState(false),
+  const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [done, setDone] = useState(false);
   const modal = useRef<HTMLDialogElement>(null),
@@ -35,12 +34,12 @@ export default function Callback() {
     shown = useRef(false),
     source = useRef<Source>("Prompt");
   const eligible =
-    ["/", "/services", "/partners", "/about"].includes(path) ||
+    ["/", "/services", "/partners", "/about", "/tools"].includes(path) ||
     path.startsWith("/services/");
   const privatePage = path.startsWith("/admin") || path.startsWith("/pay");
   function dismiss() {
     shown.current = true;
-    setOffer(false);
+
     try {
       sessionStorage.setItem(key, "1");
     } catch {}
@@ -52,9 +51,12 @@ export default function Callback() {
     source.current = from;
     setError("");
     setDone(false);
-    const value = path.startsWith("/services/")
-      ? path.split("/")[2]
-      : new URLSearchParams(location.search).get("type");
+    const value =
+      path === "/tools"
+        ? "Health"
+        : path.startsWith("/services/")
+          ? path.split("/")[2]
+          : new URLSearchParams(location.search).get("type");
     const topic = types.find((t) => t.toLowerCase() === value?.toLowerCase());
     const form = el.querySelector("form");
     if (form) {
@@ -72,7 +74,6 @@ export default function Callback() {
     return () => window.removeEventListener("trustify:callback", open);
   });
   useEffect(() => {
-    setOffer(false);
     modal.current?.close();
     if (!eligible || shown.current) return;
     try {
@@ -105,10 +106,9 @@ export default function Callback() {
       )
         return;
       time.current += elapsed;
-      if (time.current >= 30000) {
+      if (time.current >= 20000) {
         clearInterval(timer);
-        dismiss();
-        setOffer(true);
+        launch("Prompt");
       }
     }, 1000);
     return () => {
@@ -119,25 +119,6 @@ export default function Callback() {
   if (privatePage) return null;
   return (
     <>
-      {eligible && offer && (
-        <aside className="call-offer" aria-label="Callback offer">
-          <button
-            className="call-close"
-            aria-label="Dismiss callback offer"
-            onClick={dismiss}
-          >
-            <X size={18} />
-          </button>
-          <Headset size={26} />
-          <div>
-            <strong>Need a hand choosing?</strong>
-            <p>Talk through your options with Rishab.</p>
-            <button onClick={() => launch("Prompt")}>
-              Request a call <ArrowRight size={16} />
-            </button>
-          </div>
-        </aside>
-      )}
       <dialog
         className="call-modal"
         ref={modal}

@@ -23,7 +23,7 @@ export const requestSchema = z
     interest: z.enum(interests),
     preferred: z.enum(times),
     consent: z.literal(true),
-    source: z.enum(["Prompt", "Home", "Service", "Contact", "Quote", "Footer"]),
+    source: z.enum(["Prompt", "Home", "Service", "Contact", "Quote", "Tools"]),
     website: z.literal("").optional(),
   })
   .strict();
@@ -99,9 +99,9 @@ async function run(sql: string, values: string[] = []): Promise<Lead[]> {
 }
 export async function addLead(v: z.infer<typeof requestSchema>) {
   // Do not reveal existing leads, or let a visitor change an existing record.
-  await run(
+  const inserted = await run(
     `INSERT INTO trustify_leads (id,name,phone,interest,preferred,source,consent,created,revision)
- VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT DO NOTHING`,
+ VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT DO NOTHING RETURNING id`,
     [
       randomUUID(),
       v.name,
@@ -114,6 +114,7 @@ export async function addLead(v: z.infer<typeof requestSchema>) {
       randomUUID(),
     ],
   );
+  return inserted[0]?.id;
 }
 export function listLeads() {
   return run(

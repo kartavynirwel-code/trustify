@@ -1,3 +1,4 @@
+import { notifyOwner } from "@/lib/messages";
 import { cookies } from "next/headers";
 import { allowed, authenticated, body, fail, json } from "@/lib/security";
 import { requestSchema, editSchema, addLead, editLead } from "@/lib/leads";
@@ -16,7 +17,11 @@ export async function POST(req: Request) {
       return fail(
         "Check your name and 10-digit mobile number, and confirm permission to call.",
       );
-    await addLead(input);
+    const id = await addLead(input);
+    if (id)
+      await notifyOwner(id, input.interest, input.preferred).catch(() =>
+        console.error("Callback alert failed"),
+      );
     return json({ ok: true });
   } catch {
     return fail(

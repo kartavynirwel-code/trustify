@@ -1,0 +1,211 @@
+.tool-links,
+.counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+.tool-links a,
+.health-plan,
+.claim-guide,
+.lead-report {
+  background: white;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  padding: clamp(18px, 2.3vw, 34px);
+}
+.tool-links a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  color: var(--green);
+}
+.tool-links a:hover {
+  border-color: var(--green);
+  background: #f2fbf7;
+}
+.tool-links svg {
+  flex: none;
+}
+.tool-links span {
+  flex: 1;
+}
+.tool-links small,
+.lead-report small,
+.claim-guide small,
+.estimate small {
+  display: block;
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.health-plan h2,
+.claim-guide h2,
+.tool-grid h2 {
+  font-size: clamp(24px, 2.3vw, 35px);
+  margin: 9px 0 18px;
+}
+.health-plan a:not(.btn),
+.claim-guide a {
+  font-weight: 700;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.tool-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 25px;
+}
+.tool-tabs a:not(.btn) {
+  border-radius: 12px;
+  padding: 12px 17px;
+  display: grid;
+  align-items: center;
+  text-align: center;
+  text-decoration: none;
+}
+.tool-tabs a[aria-current]:not(.btn) {
+  background: var(--ink);
+  color: white;
+}
+.plan-head,
+.lead-report,
+.lead-report > div {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.plan-head label {
+  min-width: 165px;
+}
+.health-plan table {
+  width: 100%;
+  table-layout: fixed;
+  text-align: left;
+  margin: 22px 0;
+  border-collapse: collapse;
+  overflow-wrap: anywhere;
+}
+.health-plan td,
+.health-plan th {
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.health-plan thead {
+  background: #e8f6f1;
+  color: var(--green);
+}
+.health-plan p,
+.claim-guide p {
+  color: var(--body);
+  line-height: 1.6;
+  margin: 10px 0;
+}
+.health-plan .call-button {
+  margin: 0;
+}
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 4vw, 65px);
+  align-items: start;
+}
+.tool-grid label,
+.estimate small,
+.lead-report {
+  margin-top: 16px;
+}
+.estimate {
+  background: #e8f6f1;
+  border-radius: 20px;
+  padding: clamp(18px, 2.6vw, 38px);
+}
+.estimate strong {
+  font-size: 44px;
+  letter-spacing: -0.04em;
+}
+.estimate ul {
+  list-style: disc;
+  padding-left: 20px;
+}
+.estimate li {
+  margin: 12px 0;
+}
+.claim-guide h3 {
+  margin-top: 25px;
+  font-size: 20px;
+}
+.lead-report {
+  margin-bottom: 26px;
+}
+.lead-report > div {
+  flex: 1;
+  justify-content: space-around;
+  color: var(--green);
+  font-weight: 650;
+}
+.lead-report strong {
+  display: block;
+  font-size: 30px;
+  color: var(--ink);
+}
+.lead-report small {
+  width: 100%;
+}
+.counts {
+  margin: 0;
+  gap: 8px;
+}
+@media (max-width: 900px) {
+  .tool-grid,
+  .tool-links {
+    grid-template-columns: 1fr;
+  }
+  .tool-links {
+    gap: 9px;
+  }
+  .tool-links a {
+    padding: 14px;
+  }
+  .lead-report > div {
+    flex-basis: 100%;
+    justify-content: space-between;
+    gap: 5px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 620px) {
+  .tool-tabs a:not(.btn) {
+    padding: 9px 4px;
+    flex: 1;
+    font-size: 13px;
+  }
+  .health-plan th,
+  .health-plan td {
+    padding: 11px 5px;
+    font-size: 13px;
+  }
+  .health-plan th:first-child {
+    width: 28%;
+  }
+  .health-plan {
+    padding: 13px;
+  }
+  .counts select {
+    padding: 7px;
+  }
+  .counts label {
+    font-size: 13px;
+  }
+  .plan-head {
+    gap: 4px;
+  }
+}

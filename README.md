@@ -85,6 +85,12 @@ Hello {{1}}, a message from Trustify: {{2}}. Reply STOP to opt out.
 
 Customer name, owner-entered announcement (in positional order).
 
+### callback_received
+
+Trustify received a new {{1}} callback request. Preferred time (IST) is {{2}}. Review it at {{3}} in your dashboard.
+
+Use the insurance interest, preferred time and absolute /admin/leads URL. Only a newly inserted request triggers an owner alert. The message contains no visitor name or phone number. The visitor is never messaged automatically. In demo mode check the server log. For delivery, configure the approved template and WhatsApp credentials above. Delivery is best effort, with no retries. A failed notification leaves the request saved in the inbox.
+
 ### payment_received
 
 ```text
@@ -103,13 +109,19 @@ Formatted INR amount, customer name, policy number, Razorpay payment ID (in posi
 
 Treat the URL as a bearer credential. It is signed, not encrypted. Only share it privately. The checkout page exposes the name, insurer, policy category, final four policy characters and price to the holder. It sends no full customer record. Exclude payment URLs from analytics and redact them from infrastructure logs. Changing PAYMENT_LINK_SECRET invalidates existing links and prevents reconciliation of pending orders signed with the old key. Plan key rotation accordingly.
 
+## Health tools and claims
+
+Open /tools. Compare selected daily limits and related expenses for New India Assurance Arogya Sanjeevani (NIAHLIP25044V022425) and New India Mediclaim Basic (NIAHLIP25040V102425) at ₹3, ₹5 or ₹10 lakh. The embedded prospectus links identify each edition. The estimator uses annual individual base premiums for one adult aged 18–65, before discounts, taxes or loading. Its monthly figure is annual divided by 12. Verify rates and terms against current insurer documents before launch and update lib/planning.ts whenever pricing changes. The family checklist uses age, household composition and priorities locally. It does not assess eligibility.
+
+The /claims page links to insurer resources for selected motor or health combinations. Verify routes periodically. Unverified cases point to the policy contact. Requests for assistance are separate from registration with the insurer.
+
 ## Callback requests and the lead inbox
 
 Use Node 24 or Node 22.13+ for the local SQLite demo. For a local test, keep DEMO_MODE=true and DATABASE_URL empty with the configured localhost origin. Use fictional contact details. Local requests persist in .trustify/demo.sqlite, including across restarts. Never commit, upload or serve this folder.
 
-1. Spend 30 focused seconds browsing Home, insurance services, Partners or About. A small dismissible invitation appears once per tab session. Hidden tabs, idle time after 45 seconds, open dialogs and focused form fields pause the counter. The timer lives in memory and a page reload resets the count. Session storage holds only the offer flag. Visitors can also request a call immediately from Home, a service detail page, Contact or Quote.
+1. Spend 20 focused seconds browsing Home, insurance services, health tools, Partners or About. A centred, dismissible callback form appears once per tab session. Hidden tabs, idle time after 45 seconds, open dialogs and focused form fields pause the counter. The timer lives in memory and a page reload resets the count. Session storage holds only the offer flag. Visitors can also request a call immediately from Home, a service detail page, Contact or Quote.
 2. Submitting requires a name, Indian mobile number and explicit permission for a callback. The server records the chosen insurance, time preference, entry point, consent wording and submission time. The service detail page suggests the current cover. An active request with the same phone and insurance type keeps its original details. Closing or converting it allows a fresh request.
-3. Sign in at /admin and open Callback requests (/admin/leads). Refresh to see new enquiries. Search by phone, cover or name. Select Review to call, change status, save notes, set a follow-up date or permanently delete an enquiry. The Due filter uses India dates. Refresh before retrying a stale edit. Review this inbox manually. No automatic calls, marketing enrolment, WhatsApp messages or outbound notifications are triggered by these requests.
+3. Sign in at /admin and open Callback requests (/admin/leads). Refresh to see new enquiries. Search by phone, cover or name. Select Review to call, change status, save notes, set a follow-up date or permanently delete an enquiry. The Due filter uses India dates. Refresh before retrying a stale edit. Monthly conversion uses the current status of retained requests grouped by creation month in India. The month selector affects only the report. Review the inbox regularly even if alerts are enabled.
 
 ### Hosted setup before accepting leads
 

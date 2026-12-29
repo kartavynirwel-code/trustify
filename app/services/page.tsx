@@ -1,4 +1,5 @@
 import Page from "@/components/Page";
+import ToolLinks from "@/components/ToolLinks";
 import Services from "@/components/Services";
 import Link from "next/link";
 export default function Plans() {
@@ -12,6 +13,7 @@ export default function Plans() {
         Find my cover →
       </Link>
       <Services />
+      <ToolLinks />
       <Link className="actions font-bold" href="/partners">
         Explore all 19 insurance partners →
       </Link>

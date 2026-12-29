@@ -14,6 +14,7 @@ test("Callback consent, origin, normalized duplicates, follow-up and stale edits
     process.chdir(cwd);
     rmSync(temp, { recursive: true, force: true });
   });
+  const log = t.mock.method(console, "info", () => {});
   const site = "http://localhost:3000";
   Object.assign(process.env, {
     NEXT_PUBLIC_SITE_URL: site,
@@ -47,6 +48,7 @@ test("Callback consent, origin, normalized duplicates, follow-up and stale edits
   assert.equal(await send(), 200);
   assert.equal(await send({ phone: "+91 90000 00000", name: "Changed" }), 200);
   const rows = await listLeads();
+  assert.equal(log.mock.callCount(), 1);
   assert.equal(rows.length, 1);
   assert.equal(Object.getPrototypeOf(rows[0]), Object.prototype);
   const [{ id, revision, name }] = rows;

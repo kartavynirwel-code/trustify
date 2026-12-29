@@ -54,6 +54,9 @@ export default function Header() {
                         {t} insurance
                       </Link>
                     ))}
+                    <Link href="/tools" onClick={close}>
+                      Health tools
+                    </Link>
                     <Link href={url} onClick={close}>
                       All insurance types
                     </Link>

@@ -1,3 +1,4 @@
+import Analytics from "./Analytics";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -25,7 +26,10 @@ export default async function Leads() {
           separate.
         </p>
         {rows ? (
-          <Inbox rows={rows} />
+          <>
+            <Analytics rows={rows} />
+            <Inbox rows={rows} />
+          </>
         ) : (
           <p role="alert">
             Lead storage is unavailable. Check DATABASE_URL and run the lead

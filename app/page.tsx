@@ -9,6 +9,7 @@ import {
   Compass,
 } from "lucide-react";
 import Directory from "./partners/Directory";
+import ToolLinks from "@/components/ToolLinks";
 import Services from "@/components/Services";
 
 export default function Home() {
@@ -70,6 +71,7 @@ export default function Home() {
           </Link>
         </div>
         <Services />
+        <ToolLinks />
         <div className="call-strip">
           <div>
             <h3>Prefer to talk it through?</h3>

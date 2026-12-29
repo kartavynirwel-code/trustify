@@ -3,6 +3,8 @@ import { daysLeft, display } from "./dates";
 import { money } from "./catalog";
 import { demo, required, origin } from "./security";
 export const templates = {
+  callback_received:
+    "Trustify received a new {{1}} callback request. Preferred time (IST) is {{2}}. Review it at {{3}} in your dashboard.",
   owner_alert:
     "Trustify renewal: {{1}}, policy {{2}}, expires on {{3}}. Please update the quotation price. Admin: {{4}} for renewal details.",
   expiry_reminder:
@@ -48,7 +50,23 @@ export const received = (c: Customer, amount: number, id: string): Message => ({
 });
 export const preview = (m: Message) =>
   templates[m.name].replace(/{{(\d+)}}/g, (_, n) => m.args[Number(n) - 1]);
-export async function send(c: Customer, m: Message) {
+export function notifyOwner(id: string, interest: string, preferred: string) {
+  return deliver(
+    { id },
+    {
+      owner: true,
+      name: "callback_received",
+      args: [interest, preferred, origin() + "/admin/leads"],
+    },
+  );
+}
+export function send(c: Customer, m: Message) {
+  return deliver(c, m);
+}
+async function deliver(
+  c: Pick<Customer, "id"> & Partial<Pick<Customer, "phone" | "whatsappOptIn">>,
+  m: Message,
+) {
   const base = { id: c.id, template: m.name };
   if (!m.owner && !c.whatsappOptIn)
     return { ...base, ok: false, status: "Opted out" };
@@ -59,7 +77,7 @@ export async function send(c: Customer, m: Message) {
   }
   try {
     const phone = (
-      m.owner ? required("OWNER_WHATSAPP_NUMBER") : c.phone
+      m.owner ? required("OWNER_WHATSAPP_NUMBER") : (c.phone ?? "")
     ).replace(/^\+/, "");
     const version = required("WHATSAPP_API_VERSION"),
       sender = required("WHATSAPP_PHONE_NUMBER_ID");

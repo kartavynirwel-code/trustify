@@ -6,9 +6,11 @@ export default function Enquiry({
   url,
   initial,
   purpose,
+  setKind,
 }: {
   url: string;
   initial?: string;
+  setKind?: (kind: (typeof types)[number]) => void;
   purpose?: "claim" | "renew";
 }) {
   const [message, set] = useState(""),
@@ -74,7 +76,13 @@ export default function Enquiry({
           Insurance type
           <select
             name="type"
-            defaultValue={types.find((t) => t === initial) || types[0]}
+            {...(setKind
+              ? {
+                  value: initial,
+                  onChange: (e: React.ChangeEvent<HTMLSelectElement>) =>
+                    setKind(e.target.value as (typeof types)[number]),
+                }
+              : { defaultValue: types.find((t) => t === initial) || types[0] })}
           >
             {types.map((t) => (
               <option key={t}>{t}</option>
