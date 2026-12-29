@@ -9,7 +9,7 @@ export default async function FinderPage({
 }) {
   const { type } = await searchParams;
   return (
-    <section className="inner">
+    <section className="inner sunny finder-page">
       <div className="wrap">
         <Finder initial={types.find((t) => t === type)} contact={contact()} />
       </div>

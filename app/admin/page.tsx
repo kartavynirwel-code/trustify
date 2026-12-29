@@ -4,7 +4,8 @@ import { customers } from "@/lib/customers";
 import { daysLeft, istDate } from "@/lib/dates";
 import { preview, reminder } from "@/lib/messages";
 import Admin from "./Admin";
-import Page from "@/components/Page";
+import { Highlight } from "@/components/Page";
+import { ShieldCheck } from "lucide-react";
 export const metadata = { robots: { index: false, follow: false } };
 export default async function Dashboard() {
   const logged = authenticated((await cookies()).get("trustify")?.value);
@@ -24,19 +25,44 @@ export default async function Dashboard() {
         })
         .sort((a, b) => a.days - b.days)
     : null;
+  const mode = demo() ? "Demo mode" : "Owner access";
+  if (!rows)
+    return (
+      <section className="owner-entry sunny">
+        <div className="wrap owner-grid">
+          <div>
+            <div className="region">
+              <ShieldCheck size={20} /> Trustify admin · {mode}
+            </div>
+            <h1>
+              Owner <Highlight>sign in</Highlight>
+            </h1>
+            <p>
+              Manage renewals, prepare quotations and follow up on callback
+              requests.
+            </p>
+            <img src="/cover/quote.webp" alt="" className="owner-art" />
+          </div>
+          <Admin rows={null} />
+        </div>
+      </section>
+    );
   return (
-    <Page
-      art={logged ? undefined : "quote"}
-      split={!logged}
-      description={
-        logged
-          ? undefined
-          : "Sign in to review upcoming renewals, prepare quotations and manage customer messages."
-      }
-      title={logged ? "Policy renewals" : "Owner sign in"}
-      label={"Trustify admin" + (demo() ? " · Demo mode" : "")}
-    >
-      <Admin rows={rows} />
-    </Page>
+    <section className="owner-board">
+      <div className="sunny">
+        <div className="wrap board-title">
+          <div className="region">
+            <ShieldCheck size={19} />
+            Trustify admin · {mode}
+          </div>
+          <h1>
+            Policy <Highlight>renewals</Highlight>
+          </h1>
+        </div>
+      </div>
+      <div className="wrap board-content">
+        <Admin rows={rows} />
+      </div>
+    </section>
   );
 }

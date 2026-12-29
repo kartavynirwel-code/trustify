@@ -1,4 +1,13 @@
 "use client";
+import {
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  ArrowRight,
+  Inbox,
+  LogOut,
+  Megaphone,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import type { Customer } from "@/lib/customers";
@@ -20,6 +29,7 @@ export default function Admin({
     [error, setError] = useState(""),
     [results, setResults] = useState<Result[]>([]),
     [links, setLinks] = useState<Record<string, string>>({});
+  const [show, setShow] = useState(false);
   const [filter, setFilter] = useState("");
   const [period, setPeriod] = useState("all");
   async function run(action: string, fields: Record<string, unknown> = {}) {
@@ -54,7 +64,7 @@ export default function Admin({
   if (!rows)
     return (
       <form
-        className="glass panel"
+        className="glass panel login-form"
         onSubmit={(e) => {
           e.preventDefault();
           run("login", {
@@ -62,52 +72,83 @@ export default function Admin({
           });
         }}
       >
-        <label>
-          Password
+        <LockKeyhole className="login-lock" size={42} />
+        <h2>Welcome back</h2>
+        <label htmlFor="owner-password">Admin password</label>
+        <div className="secret-input">
           <input
+            id="owner-password"
             name="password"
-            type="password"
+            type={show ? "text" : "password"}
             autoComplete="current-password"
             required
             maxLength={256}
           />
-        </label>
+          <button
+            type="button"
+            aria-label={show ? "Hide password" : "Show password"}
+            onClick={() => setShow(!show)}
+          >
+            {show ? <EyeOff size={19} /> : <Eye size={19} />}
+          </button>
+        </div>
         <button className="btn" disabled={busy}>
-          Sign in
+          {busy ? "Signing in…" : "Sign in"} <ArrowRight size={18} />
         </button>
         <p role="alert">{error}</p>
       </form>
     );
   const count = rows.filter((c) => c.whatsappOptIn).length;
+  const windows = [
+    ["all", "All policies"],
+    ["7", "Due in 7 days"],
+    ["30", "Due in 30 days"],
+    ["expired", "Expired"],
+  ];
+  function inPeriod(days: number, key: string) {
+    return (
+      key === "all" ||
+      (key === "expired" ? days < 0 : days >= 0 && days <= Number(key))
+    );
+  }
   const visible = rows.filter((c) => {
     const match = [c.name, c.policyNumber, c.insurer, c.phone, c.policyType]
       .join(" ")
       .toLowerCase()
       .includes(filter.trim().toLowerCase());
-    return (
-      match &&
-      (period === "all" ||
-        (period === "expired"
-          ? c.days < 0
-          : c.days >= 0 && c.days <= Number(period)))
-    );
+    return match && inPeriod(c.days, period);
   });
   return (
     <>
-      <div className="actions">
+      <div className="board-stats" aria-label="Filter policies by expiry">
+        {windows.map(([key, title]) => (
+          <button
+            key={key}
+            aria-pressed={period === key}
+            onClick={() => setPeriod(key)}
+          >
+            {title}
+            <strong>{rows.filter((c) => inPeriod(c.days, key)).length}</strong>
+          </button>
+        ))}
+      </div>
+      <div className="actions board-actions">
         <Link className="btn" href="/admin/leads">
-          Callback requests →
+          <Inbox size={18} /> Callback requests
         </Link>
         <button
           className="btn alt"
           disabled={busy}
           onClick={() => run("logout")}
         >
+          <LogOut size={17} />
           Sign out
         </button>
       </div>
       <details className="broadcast">
-        <summary>Message all opted-in customers ({count})</summary>
+        <summary>
+          <Megaphone size={18} /> Message all opted-in customers ({count})
+        </summary>
         <form
           className="glass panel"
           onSubmit={(e) => {
@@ -143,7 +184,7 @@ export default function Admin({
       <p role="alert" className="sticky top-0 bg-white text-red-800 z-10">
         {error}
       </p>
-      <h2 className="mt-9!">Policy records</h2>
+      <h2>Policy records</h2>
       <p>
         Save &amp; Send creates a new 7-day quote link. Previous links remain
         valid until expiry. Copy the link before leaving this page.
@@ -175,8 +216,10 @@ export default function Admin({
         {visible.map((c) => {
           const result = results.find((r) => r.id === c.id);
           return (
-            <article key={c.id} className="glass min-w-0">
-              <small>
+            <article key={c.id} className="glass policy-card min-w-0">
+              <small
+                className={c.days < 0 ? "past" : c.days <= 7 ? "near" : "later"}
+              >
                 {display(c.expiryDate)} ·{" "}
                 {c.days < 0
                   ? "Expired"

@@ -1,4 +1,5 @@
 "use client";
+import { ListChecks, MessageCircle } from "lucide-react";
 import Enquiry from "@/components/Enquiry";
 import { useState } from "react";
 import { partners, types } from "@/lib/catalog";
@@ -105,14 +106,23 @@ const documents = {
   Business:
     "Incident report, loss inventory, invoices and supporting business records.",
 };
-export default function Guide({ url }: { url: string }) {
+export default function Guide({
+  url,
+  initial,
+}: {
+  url: string;
+  initial?: (typeof types)[number];
+}) {
   const [insurer, set] = useState(""),
-    [kind, choose] = useState<(typeof types)[number]>("Health");
+    [kind, choose] = useState<(typeof types)[number]>(initial ?? "Health");
   const entry = resources[insurer.split(" (")[0]];
   return (
-    <div className="tool-grid">
+    <div className="tool-grid claim-columns">
       <section className="claim-guide">
-        <h2>Claim checklist</h2>
+        <h2>
+          <ListChecks />
+          Claim checklist
+        </h2>
         <label>
           Insurer
           <select
@@ -120,7 +130,7 @@ export default function Guide({ url }: { url: string }) {
             onChange={(e) => {
               set(e.target.value);
               const guide = resources[e.target.value.split(" (")[0]];
-              if (guide) choose(guide[0] as typeof kind);
+              if (!initial && guide) choose(guide[0] as typeof kind);
             }}
           >
             <option value="">Choose your insurer</option>
@@ -170,7 +180,10 @@ export default function Guide({ url }: { url: string }) {
         </div>
       </section>
       <div>
-        <h2>Ask Rishab for help</h2>
+        <h2>
+          <MessageCircle />
+          Ask Rishab for help
+        </h2>
         <Enquiry url={url} initial={kind} purpose="claim" setKind={choose} />
       </div>
     </div>

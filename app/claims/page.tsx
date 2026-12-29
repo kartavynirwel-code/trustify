@@ -1,17 +1,23 @@
 import Guide from "./Guide";
 
 import Page from "@/components/Page";
-import { contact } from "@/lib/catalog";
+import { contact, types } from "@/lib/catalog";
 export const dynamic = "force-dynamic";
-export default function Claims() {
+export default async function Claims({
+  searchParams,
+}: {
+  searchParams: Promise<{ type?: string }>;
+}) {
+  const { type } = await searchParams;
+  const initial = types.find((t) => t === type);
   return (
     <Page
       art="claim"
       label="Claims support"
-      title="Need help with a claim?"
-      description="Report the incident directly to your insurer through the claims channel on your policy. Keep your reference number handy. Messaging Rishab here does not register a claim."
+      title="Help with a claim"
+      description="Report the incident directly to your insurer and keep your claim number handy. Rishab can guide you through the paperwork, but messaging him does not register a claim."
     >
-      <Guide url={contact()} />
+      <Guide key={initial} initial={initial} url={contact()} />
     </Page>
   );
 }

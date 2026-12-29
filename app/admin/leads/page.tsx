@@ -1,3 +1,4 @@
+import { Highlight } from "@/components/Page";
 import Analytics from "./Analytics";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -15,12 +16,18 @@ export default async function Leads() {
     redirect("/admin");
   const rows = await listLeads().catch(() => null);
   return (
-    <section className="inner">
-      <div className="wrap">
-        <Link className="crumb" href="/admin">
-          ← Policy dashboard
-        </Link>
-        <h1>Callback requests</h1>
+    <section className="owner-board">
+      <div className="sunny">
+        <div className="wrap board-title">
+          <Link className="crumb" href="/admin">
+            ← Policy dashboard
+          </Link>
+          <h1>
+            Callback <Highlight>requests</Highlight>
+          </h1>
+        </div>
+      </div>
+      <div className="wrap board-content">
         <p className="lead-intro">
           Visitors requested a call about their enquiry. Marketing permission is
           separate.

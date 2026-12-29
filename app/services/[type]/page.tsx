@@ -3,7 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { types } from "@/lib/catalog";
 import Page from "@/components/Page";
-import { ArrowRight } from "lucide-react";
+import {
+  ArrowRight,
+  ClipboardList,
+  Scale,
+  RefreshCw,
+  Headset,
+} from "lucide-react";
 const details = [
   [
     "Your vehicle",
@@ -43,43 +49,70 @@ export default async function Product({
   const index = types.findIndex((t) => t.toLowerCase() === type);
   if (index < 0) notFound();
   const [name, start, compare] = details[index];
+  const summaries = [
+    "Compare cover for your car or two-wheeler, from third-party liability to repairs after an accident.",
+    "Explore individual and family plans with your preferred hospitals and everyday budget in mind.",
+    "Choose protection for the building, the belongings inside it or both, whether you rent or own.",
+    "Plan for medical expenses, lost bags and changes to your itinerary at home or abroad.",
+    "Explore cover for your premises, equipment and liabilities based on the work you do.",
+  ];
   return (
     <Page
       art={type}
-      label="Insurance guide"
+      label={types[index]}
+      back={["/services", "All insurance"]}
       title={types[index] + " insurance"}
+      description={summaries[index]}
+      actions={
+        <>
+          <Link className="btn" href={"/quote?type=" + types[index]}>
+            Get a quote <ArrowRight size={18} />
+          </Link>
+          <CallButton source="Service" />
+        </>
+      }
     >
+      <div className="row product-heading">
+        <h2>Before you choose a policy</h2>
+        <Link className="textlink" href={"/finder?type=" + types[index]}>
+          Build a checklist <ArrowRight size={17} />
+        </Link>
+      </div>
+      <div className="guide product-guide">
+        <article>
+          <ClipboardList />
+          <div>
+            <h3>{name}</h3>
+            <p>{start}</p>
+          </div>
+        </article>
+        <article>
+          <Scale />
+          <div>
+            <h3>What to compare</h3>
+            <p>{compare}</p>
+          </div>
+        </article>
+      </div>
       {type === "health" && (
-        <Link className="choose-link" href="/tools">
-          Compare plans and estimate your premium →
+        <Link className="textlink health-shortcut" href="/tools">
+          Compare plans and estimate your premium <ArrowRight size={17} />
         </Link>
       )}
-      <div className="guide">
-        <article className="glass">
-          <h3>{name}</h3>
-          <p>{start}</p>
-        </article>
-        <article className="glass">
-          <h3>What to compare</h3>
-          <p>{compare}</p>
-        </article>
-      </div>
-      <div className="actions">
-        <Link className="btn" href={"/quote?type=" + types[index]}>
-          Get a quote <ArrowRight size={18} />
+      <div className="policy-help">
+        <h3>Already insured?</h3>
+        <Link href="/renew">
+          <RefreshCw size={18} />
+          Renew a policy
         </Link>
-        <Link className="btn alt" href={"/finder?type=" + types[index]}>
-          Build a checklist
-        </Link>
-        <Link className="btn alt" href="/services">
-          All insurance types
+        <Link href={"/claims?type=" + types[index]}>
+          <Headset size={19} />
+          Get claim support
         </Link>
       </div>
-      <p>
-        Benefits and exclusions depend on the insurer and the wording of your
-        policy.
+      <p className="terms-note">
+        Benefits and exclusions depend on the insurer and your policy wording.
       </p>
-      <CallButton source="Service" />
     </Page>
   );
 }

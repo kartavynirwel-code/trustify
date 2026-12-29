@@ -8,7 +8,9 @@ export default function Reveal() {
   const [, animate] = useAnimate();
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const underline = document.querySelector<SVGElement>(".intro h1 svg");
+    const underline = document.querySelector<SVGElement>(
+      ".intro h1 svg, .highlight svg",
+    );
     const drawing =
       underline && !motion.matches
         ? animate(
