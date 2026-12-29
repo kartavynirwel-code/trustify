@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowRight, CheckCircle, PhoneCall, X } from "lucide-react";
 import Link from "next/link";
-import { types } from "@/lib/catalog";
+import { types, contact } from "@/lib/catalog";
 import { interests, times, consentText } from "@/lib/leadTypes";
 
 type Source = "Prompt" | "Tools" | "Home" | "Service" | "Quote" | "Contact";
@@ -26,7 +26,9 @@ export function CallButton({ source }: { source: Source }) {
 const key = "trustify:call-offer";
 export default function Callback() {
   const path = usePathname();
-  const [busy, setBusy] = useState(false),
+  const [direct, setDirect] = useState(false),
+    [destination, setDestination] = useState(contact),
+    [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [done, setDone] = useState(false);
   const modal = useRef<HTMLDialogElement>(null),
@@ -65,6 +67,20 @@ export default function Callback() {
         topic || "Not sure yet";
     }
     el.showModal();
+    el.scrollTop = 0;
+    const controller = new AbortController();
+    el.addEventListener("close", () => controller.abort(), { once: true });
+    fetch("/api/leads", { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const mode = await response.json();
+        if (controller.signal.aborted) return;
+        if (/^https:\/\/wa\.me\/91[6-9]\d{9}$/.test(mode.whatsapp)) {
+          setDestination(mode.whatsapp);
+          setDirect(!mode.online);
+        }
+      })
+      .catch(() => {});
   }
   useEffect(() => {
     function open(e: Event) {
@@ -125,15 +141,17 @@ export default function Callback() {
         aria-labelledby="call-title"
         onClose={() => setDone(false)}
       >
-        <button
-          type="button"
-          aria-label="Close callback form"
-          className="call-close"
-          onClick={() => modal.current?.close()}
-        >
-          <X />
-        </button>
-        <small>Trustify · Callback</small>
+        <div className="call-top">
+          <small>Trustify · Callback</small>
+          <button
+            type="button"
+            aria-label="Close callback form"
+            className="call-close"
+            onClick={() => modal.current?.close()}
+          >
+            <X />
+          </button>
+        </div>
         <h2 id="call-title">
           {done ? "Request received" : "When can we call?"}
         </h2>
@@ -154,6 +172,32 @@ export default function Callback() {
               e.preventDefault();
               if (busy) return;
               const data = new FormData(e.currentTarget);
+              if (direct && destination) {
+                const name = String(data.get("name")).trim();
+                const phone = String(data.get("phone")).replace(/[ ()-]/g, "");
+                if (
+                  !/^(?:\+?91)?[6-9]\d{9}$/.test(phone) ||
+                  name.length < 2 ||
+                  !data.has("consent")
+                ) {
+                  setError("Check your name and Indian mobile number.");
+                  return;
+                }
+                const message = [
+                  "Hi Rishab, I’m " +
+                    name +
+                    ". Please call me on +91" +
+                    phone.slice(-10) +
+                    ".",
+                  "Insurance interest: " + data.get("interest") + ".",
+                  "Preferred time: " + data.get("preferred") + " (IST).",
+                  consentText,
+                ].join("\n");
+                window.location.assign(
+                  destination + "?text=" + encodeURIComponent(message),
+                );
+                return;
+              }
               setBusy(true);
               setError("");
               try {
@@ -168,9 +212,13 @@ export default function Callback() {
                 });
                 const result = await res.json();
                 if (res.ok && result.ok) setDone(true);
-                else
+                else if (res.status >= 500 && destination) {
+                  setDirect(true);
+                  setError("We couldn’t confirm the online booking.");
+                } else
                   setError(result.error || "Request failed. Please try again.");
               } catch {
+                if (destination) setDirect(true);
                 setError(
                   "We couldn’t confirm your request. Please check your connection.",
                 );
@@ -224,11 +272,16 @@ export default function Callback() {
               {consentText}
             </label>
             <p>
-              Rishab will save your details to follow up on this request. This
-              does not sign you up for marketing.
+              {direct
+                ? "Open WhatsApp to review your details and tap Send to request a callback. This draft won’t be saved in the online inbox."
+                : "Rishab will use these details to follow up on your request. This does not sign you up for marketing."}
             </p>
             <button className="btn" disabled={busy}>
-              {busy ? "Submitting…" : "Request a call"}
+              {busy
+                ? "Submitting…"
+                : direct
+                  ? "Continue to WhatsApp"
+                  : "Request a call"}
               <ArrowRight size={17} />
             </button>
             {error && (

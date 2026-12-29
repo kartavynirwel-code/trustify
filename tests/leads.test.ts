@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { POST } from "@/app/api/leads/route";
+import { POST, GET } from "@/app/api/leads/route";
 import { listLeads, editLead, editSchema } from "@/lib/leads";
 
 test("Callback consent, origin, normalized duplicates, follow-up and stale edits", async (t) => {
@@ -23,6 +23,7 @@ test("Callback consent, origin, normalized duplicates, follow-up and stale edits
     VERCEL: "",
     NETLIFY: "",
   });
+  assert.equal((await (await GET()).json()).online, true);
   const send = async (extra = {}, origin = site) =>
     (
       await POST(
@@ -71,5 +72,8 @@ test("Callback consent, origin, normalized duplicates, follow-up and stale edits
   assert.ok(await editLead({ action: "delete", id, revision: fresh.revision }));
   assert.equal((await listLeads()).length, 0);
   process.env.VERCEL = "1";
+  const options = await (await GET()).json();
+  assert.equal(options.online, false);
+  assert.deepEqual(Object.keys(options).sort(), ["online", "whatsapp"]);
   assert.equal(await send(), 503);
 });

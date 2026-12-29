@@ -1,7 +1,19 @@
+import { contact } from "@/lib/catalog";
 import { notifyOwner } from "@/lib/messages";
 import { cookies } from "next/headers";
 import { allowed, authenticated, body, fail, json } from "@/lib/security";
-import { requestSchema, editSchema, addLead, editLead } from "@/lib/leads";
+import {
+  requestSchema,
+  editSchema,
+  bookingConfigured,
+  addLead,
+  editLead,
+} from "@/lib/leads";
+
+// Public routing information only. Never return records or database credentials.
+export async function GET() {
+  return json({ online: bookingConfigured(), whatsapp: contact() });
+}
 
 export async function POST(req: Request) {
   try {
@@ -23,9 +35,20 @@ export async function POST(req: Request) {
         console.error("Callback alert failed"),
       );
     return json({ ok: true });
-  } catch {
+  } catch (err) {
+    const code = String((err as { code?: string })?.code ?? "");
+    console.error(
+      "Callback storage failed",
+      !bookingConfigured()
+        ? "Check DATABASE_URL"
+        : code === "42P01"
+          ? "Run setup:leads"
+          : /^[A-Z0-9_]{3,32}$/.test(code)
+            ? code
+            : "Check server configuration",
+    );
     return fail(
-      "Online callback booking is unavailable. You can contact Rishab directly instead.",
+      "We couldn’t confirm your request. Please retry or contact Rishab.",
       503,
     );
   }

@@ -74,10 +74,16 @@
   color: var(--green);
   flex: none;
 }
+.call-top {
+  position: sticky;
+  top: -1px;
+  background: white;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
 .call-close {
-  position: absolute;
-  right: 6px;
-  top: 6px;
   width: 36px;
   height: 36px;
 }
@@ -226,4 +232,12 @@ body:has(.call-modal[open]) {
       transform: translateY(8px);
     }
   }
+}
+
+.call-modal[open] {
+  padding-top: 0;
+  overflow-y: auto;
+}
+.call-top {
+  padding-top: 10px;
 }

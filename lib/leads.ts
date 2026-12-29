@@ -74,16 +74,22 @@ export async function migrate() {
   }
 }
 
+export function bookingConfigured() {
+  if (process.env.DATABASE_URL?.trim()) return true;
+  if (!demo() || process.env.VERCEL || process.env.NETLIFY) return false;
+  try {
+    return ["localhost", "127.0.0.1", "[::1]"].includes(
+      new URL(origin()).hostname,
+    );
+  } catch {
+    return false;
+  }
+}
+
 async function run(sql: string, values: string[] = []): Promise<Lead[]> {
   if (process.env.DATABASE_URL)
     return Array.from(await database().unsafe<Lead[]>(sql, values));
-  if (
-    !demo() ||
-    !["localhost", "127.0.0.1", "[::1]"].includes(new URL(origin()).hostname) ||
-    process.env.VERCEL ||
-    process.env.NETLIFY
-  )
-    throw Error("Hosted lead storage not configured");
+  if (!bookingConfigured()) throw Error("Hosted lead storage not configured");
   const { DatabaseSync } = await import("node:sqlite");
   mkdirSync(".trustify", { recursive: true, mode: 0o700 });
   const db = new DatabaseSync(".trustify/demo.sqlite");
