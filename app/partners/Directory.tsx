@@ -1,4 +1,5 @@
 "use client";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Search, X } from "lucide-react";
 import { partners } from "@/lib/catalog";
@@ -49,7 +50,7 @@ export default function Directory({
               <div className="mark">
                 <img
                   alt=""
-                  loading={embedded ? "lazy" : "eager"}
+                  loading="lazy"
                   src={"/partners/" + src}
                   draggable={false}
                 />
@@ -81,4 +82,10 @@ export default function Directory({
       )}
     </>
   );
+}
+
+export function DirectoryFromUrl() {
+  const value = useSearchParams().get("q");
+  const initial = value?.slice(0, 100) ?? "";
+  return <Directory key={initial} initial={initial} />;
 }

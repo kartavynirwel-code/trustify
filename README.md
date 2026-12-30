@@ -121,7 +121,7 @@ Use Node 24 or Node 22.13+ for the local SQLite demo. For a local test, keep DEM
 
 1. Spend 20 focused seconds browsing Home, insurance services, health tools, Partners or About. A centred, dismissible callback form appears once per tab session. Hidden tabs, idle time after 45 seconds, open dialogs and focused form fields pause the counter. The timer lives in memory and a page reload resets the count. Session storage holds only the offer flag. Visitors can also request a call immediately from Home, a service detail page, Contact or Quote.
 2. Submitting requires a name, Indian mobile number and explicit permission for a callback. The server records the chosen insurance, time preference, entry point, consent wording and submission time. The service detail page suggests the current cover. An active request with the same phone and insurance type keeps its original details. Closing or converting it allows a fresh request.
-3. Sign in at /admin and open Callback requests (/admin/leads). Refresh to see new enquiries. Search by phone, cover or name. Select Review to call, change status, save notes, set a follow-up date or permanently delete an enquiry. The Due filter uses India dates. Refresh before retrying a stale edit. Monthly conversion uses the current status of retained requests grouped by creation month in India. The month selector affects only the report. Review the inbox regularly even if alerts are enabled.
+3. Sign in at /admin and open Lead pipeline (/admin/leads). Refresh to see new enquiries. Search by phone, cover or name. Open a lead card to call, change status, save notes, set a follow-up date or permanently delete an enquiry. The Due filter uses India dates. Refresh before retrying a stale edit. Monthly conversion uses the current status of retained requests grouped by creation month in India. The month selector affects only the report. Review the inbox regularly even if alerts are enabled.
 
 ### Hosted setup before accepting leads
 
@@ -192,3 +192,14 @@ The .agents/skills folder is part of the project source. Keep it when extracting
 ### Callback availability
 
 When hosted storage is absent the form offers a prefilled WhatsApp draft. Visitors must press Send in WhatsApp. These drafts are not added to the dashboard. When a configured database fails, the visitor can choose WhatsApp with the same details. Only confirmed online bookings show a receipt. GET /api/leads returns the configured route and public chat link, never lead data. The online flag indicates configuration only. Verify persistence with a test booking and check /admin/leads after deployment.
+
+
+## Managing leads and clients
+
+Drag an enquiry between New lead, Contacted, Qualified, Quoted and Won, or use the Stage selector on a card. Use Closed for unsuccessful leads. The Show filter includes closed records. Active leads can have an optional follow-up date. Finishing a lead clears that date. Older Follow-up records display under Contacted and retain their due dates. Won uses the existing Converted database value, so no new migration is required.
+
+The signed-in Clients view at /admin/clients groups won records by normalized name and phone. Each profile shows other enquiries under the same identity, private notes and matching policies from the customer repository. Check the identity before discussing a policy. Marking a lead Won does not create a policy, record payment or grant marketing consent. Reopening or deleting the final win removes that profile. Policy data still uses fixtures until the customer repository is connected to a real policy store.
+
+## Search and domain launch
+
+After ownership and HTTPS are confirmed, connect trustify.org.in as the primary domain. Set NEXT_PUBLIC_SITE_URL=https://trustify.org.in and rebuild. Redirect alternate hosts to the primary domain while preserving paths and query strings. Check login, callback submission and any existing payment URLs after switching. Verify the domain in Google Search Console, submit https://trustify.org.in/sitemap.xml and inspect the homepage. Search metadata follows the configured HTTPS origin at build time. Private routes require their own authentication or signed links regardless of robots rules.

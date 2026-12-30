@@ -1,9 +1,12 @@
+import { metadataFor } from "@/lib/seo";
 import Hero from "@/components/Hero";
 import Page from "@/components/Page";
 import Phone from "@/components/Phone";
 import Link from "next/link";
 import { ArrowRight, Files, CalendarClock, Headset } from "lucide-react";
 import "../orbit.css";
+
+export const metadata = metadataFor("/about");
 
 export default function About() {
   return (

@@ -32,6 +32,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <img
                 className="rounded-xl"
                 src="/logo.png"
+                loading="lazy"
                 width="86"
                 height="86"
                 alt="Trustify"

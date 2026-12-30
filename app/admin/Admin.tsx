@@ -134,8 +134,9 @@ export default function Admin({
       </div>
       <div className="actions board-actions">
         <Link className="btn" href="/admin/leads">
-          <Inbox size={18} /> Callback requests
+          <Inbox size={18} /> Lead pipeline
         </Link>
+        <Link className="btn alt" href="/admin/clients">Clients</Link>
         <button
           className="btn alt"
           disabled={busy}

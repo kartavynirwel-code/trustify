@@ -1,4 +1,5 @@
 "use client";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { types } from "@/lib/catalog";
@@ -141,4 +142,10 @@ export default function Enquiry({
       )}
     </form>
   );
+}
+
+export function EnquiryFromUrl({ url }: { url: string }) {
+  const value = useSearchParams().get("type");
+  const initial = types.find((t) => t === value) ?? "Motor";
+  return <Enquiry key={initial} initial={initial} url={url} />;
 }

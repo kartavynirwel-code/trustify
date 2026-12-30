@@ -1,10 +1,17 @@
 "use client";
 import { CalendarPlus, Download } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { reminderDay, reminderFile } from "@/lib/calendar";
-import { daysLeft, display, offset } from "@/lib/dates";
+import { daysLeft, display, istDate, offset } from "@/lib/dates";
 
-export default function Reminder({ today }: { today: string }) {
+export default function Reminder() {
+  const [today, setToday] = useState("");
+  useEffect(() => {
+    const refresh = () => setToday(istDate());
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, []);
   const [expiry, setExpiry] = useState("");
   const [lead, setLead] = useState(7);
   const date = reminderDay(expiry, today, lead);
@@ -17,8 +24,9 @@ export default function Reminder({ today }: { today: string }) {
         Policy expiry date
         <input
           type="date"
-          min={today}
-          max={offset(today, 3650)}
+          min={today || undefined}
+          onFocus={() => setToday(istDate())}
+          max={today ? offset(today, 3650) : undefined}
           value={expiry}
           onChange={(e) => setExpiry(e.target.value)}
         />

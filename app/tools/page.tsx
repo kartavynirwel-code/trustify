@@ -1,11 +1,10 @@
+import { metadataFor } from "@/lib/seo";
+import { Suspense } from "react";
 import Page from "@/components/Page";
-import Planner from "./Planner";
-export default async function Tools({
-  searchParams,
-}: {
-  searchParams: Promise<{ tab?: string }>;
-}) {
-  const { tab } = await searchParams;
+import Planner, { PlannerFromUrl } from "./Planner";
+export const metadata = metadataFor("/tools");
+
+export default function Tools() {
   return (
     <Page
       label="Health insurance tools"
@@ -13,7 +12,9 @@ export default async function Tools({
       description="Compare benefits, estimate a premium or make a checklist for your family. Your answers stay on this device."
       art="health"
     >
-      <Planner tab={tab === "premium" || tab === "family" ? tab : "compare"} />
+      <Suspense fallback={<Planner tab="compare" />}>
+        <PlannerFromUrl />
+      </Suspense>
     </Page>
   );
 }

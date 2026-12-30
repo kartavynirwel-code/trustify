@@ -1,9 +1,11 @@
+import { metadataFor } from "@/lib/seo";
 import { CallButton } from "@/components/Callback";
 import Phone from "@/components/Phone";
 import Enquiry from "@/components/Enquiry";
 import Page from "@/components/Page";
 import { contact } from "@/lib/catalog";
-export const dynamic = "force-dynamic";
+export const metadata = metadataFor("/contact");
+
 export default function Contact() {
   return (
     <Page

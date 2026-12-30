@@ -1,4 +1,5 @@
 "use client";
+import { useSearchParams } from "next/navigation";
 import { ListChecks, MessageCircle } from "lucide-react";
 import Enquiry from "@/components/Enquiry";
 import { useState } from "react";
@@ -188,4 +189,10 @@ export default function Guide({
       </div>
     </div>
   );
+}
+
+export function GuideFromUrl({ url }: { url: string }) {
+  const value = useSearchParams().get("type");
+  const initial = types.find((t) => t === value);
+  return <Guide key={initial} initial={initial} url={url} />;
 }

@@ -1,4 +1,5 @@
 "use client";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
 import { CallButton } from "@/components/Callback";
@@ -232,4 +233,10 @@ export default function Planner({ tab }: { tab: string }) {
       </div>
     </div>
   );
+}
+
+export function PlannerFromUrl() {
+  const value = useSearchParams().get("tab");
+  const initial = value === "premium" || value === "family" ? value : "compare";
+  return <Planner tab={initial} />;
 }

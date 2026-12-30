@@ -1,3 +1,4 @@
+import { metadataFor, brandSchema } from "@/lib/seo";
 import { CallButton } from "@/components/Callback";
 import Link from "next/link";
 import {
@@ -12,9 +13,12 @@ import Directory from "./partners/Directory";
 import ToolLinks from "@/components/ToolLinks";
 import Services from "@/components/Services";
 
+export const metadata = metadataFor("/");
+
 export default function Home() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: brandSchema() }} />
       <section className="sunny">
         <div className="wrap welcome">
           <div className="intro">
@@ -41,8 +45,7 @@ export default function Home() {
               Name.
             </h1>
             <p>
-              Compare policies from 19 insurers with Rishab Sareen by your side,
-              from your first quote to your next claim.
+              Trustify helps you compare policies from 19 insurers. Based in Indore, Rishab Sareen supports you from your first quote to your next claim.
             </p>
             <div className="actions">
               <Link href="/quote" className="btn">

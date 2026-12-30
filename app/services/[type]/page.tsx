@@ -1,3 +1,4 @@
+import { productMetadata } from "@/lib/seo";
 import { CallButton } from "@/components/Callback";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -37,6 +38,10 @@ const details = [
     "Consider property damage, interruption and third-party liability. Ask which risks need separate cover.",
   ],
 ];
+export async function generateMetadata({ params }: { params: Promise<{type:string}> }) {
+  return productMetadata((await params).type);
+}
+
 export function generateStaticParams() {
   return types.map((t) => ({ type: t.toLowerCase() }));
 }

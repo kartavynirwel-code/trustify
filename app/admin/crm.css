@@ -1,0 +1,61 @@
+.crm-line {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
+}
+.board-content > .crm-line, .client-book > * {
+  border-radius:18px; border:1px solid var(--line); padding:20px; background:white;
+}
+.crm-line .lead-intro {margin:0; flex:1 1 360px}
+.pipeline {
+  display:grid; grid-template-columns:repeat(5,minmax(208px,1fr)); gap:12px;
+  overflow-x:auto; scroll-snap-type:x proximity; padding:4px 3px 18px;
+}
+.pipeline:has(.lane:only-child) {grid-template-columns:minmax(0,410px)}
+.lane {
+  --stage:#216899;
+  padding:12px 10px; border-radius:16px; min-height:265px;
+  background:color-mix(in srgb,var(--stage) 6%,white); scroll-snap-align:start;
+}
+.lane[data-stage=Contacted] {--stage:#6754ae}
+.lane[data-stage=Qualified] {--stage:#a56000}
+.lane[data-stage=Quoted] {--stage:#a1425a}
+.lane[data-stage=Converted] {--stage:var(--green)}
+.lane[data-over=true] {outline:2px dashed var(--stage)}
+.lane h2 {
+  display:flex; align-items:center; gap:7px; padding:4px; font-size:17px; letter-spacing:-.03em;
+}
+.lane h2:before {content:""; width:9px; height:9px; background:var(--stage); border-radius:50%}
+.lane h2 span {margin-left:auto; color:var(--stage); font-size:14px}
+.lane>p {text-align:center; margin:32px auto; font-size:14px}
+.lead-card {
+  background:white; margin-top:12px; border-radius:14px; border:1px solid var(--line);
+  box-shadow:0 3px 6px #15354f08; overflow-wrap:anywhere;
+}
+.lead-card:hover {border-color:var(--stage)}
+.lead-card button {
+  width:100%; padding:14px; text-align:left; cursor:grab; color:var(--body); font-size:14px;
+}
+.lead-card button:active {cursor:grabbing}
+.lead-card b {color:var(--stage); font-size:13px}
+.lead-card strong {display:block; font-size:17px; color:var(--ink); margin-top:10px}
+.lead-card small {display:flex; align-items:center; gap:5px; margin-top:6px; font-size:13px}
+.lead-card a {display:block; border-top:1px solid var(--line); padding:10px 14px; color:var(--green); font-weight:700}
+.edit-lead h2 {margin:0; overflow-wrap:anywhere; max-width:85%}
+.edit-lead [hidden] {display:none}
+.due {color:#a02525}
+.client-book {display:grid; grid-template-columns:minmax(240px,30%) minmax(0,1fr); gap:18px; align-items:start; overflow-wrap:anywhere}
+.client-list {margin-top:16px; max-height:65vh; overflow-y:auto}
+.client-list button {display:block; width:100%; text-align:left; padding:12px; border-radius:12px; font-size:14px}
+.client-list strong {display:block; font-size:17px}
+.client-list button[aria-pressed=true],.client-file dl {background:#e6f7ee; color:var(--green)}
+.client-file h2 {font-size:30px}
+.client-file h3 {font-size:21px; margin:24px 0 6px}
+.client-file dl {display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; padding:18px; margin-top:18px; border-radius:14px}
+.client-file dt,.client-file small {font-size:14px; color:var(--body)}
+.client-file dd {font-weight:700}
+.client-file section {border-top:1px solid var(--line); padding:14px 0}
+.client-note {white-space:pre-wrap; padding:12px; margin-top:10px; background:var(--paper); border-radius:8px}
+@media(max-width:760px){
+  .client-book {grid-template-columns:minmax(0,1fr)}
+  .client-list {max-height:150px}
+  .pipeline {grid-template-columns:repeat(5,85%)}
+}

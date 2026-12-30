@@ -1,7 +1,10 @@
+import { metadataFor } from "@/lib/seo";
 import Page from "@/components/Page";
 import ToolLinks from "@/components/ToolLinks";
 import Services from "@/components/Services";
 import Link from "next/link";
+export const metadata = metadataFor("/services");
+
 export default function Plans() {
   return (
     <Page

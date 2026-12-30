@@ -37,7 +37,6 @@ export default function Services() {
         const slug = type.toLowerCase();
         return (
           <Link
-            prefetch={false}
             key={type}
             href={"/services/" + slug}
             onPointerMove={illuminate}
@@ -53,7 +52,7 @@ export default function Services() {
             <div className="product-stage" aria-hidden>
               <img
                 src={"/cover/" + slug + ".webp"}
-                loading="eager"
+                loading="lazy"
                 alt=""
                 draggable={false}
               />

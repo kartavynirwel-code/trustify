@@ -1,3 +1,4 @@
+import "../crm.css";
 import { Highlight } from "@/components/Page";
 import Analytics from "./Analytics";
 import { cookies } from "next/headers";
@@ -8,7 +9,7 @@ import { listLeads } from "@/lib/leads";
 import Inbox from "./Inbox";
 
 export const metadata = {
-  title: "Callback requests | Trustify",
+  title: "Lead pipeline | Trustify",
   robots: { index: false, follow: false },
 };
 export default async function Leads() {
@@ -23,15 +24,15 @@ export default async function Leads() {
             ← Policy dashboard
           </Link>
           <h1>
-            Callback <Highlight>requests</Highlight>
+            Lead <Highlight>pipeline</Highlight>
           </h1>
         </div>
       </div>
       <div className="wrap board-content">
-        <p className="lead-intro">
+        <div className="crm-line"><p className="lead-intro">
           Visitors requested a call about their enquiry. Marketing permission is
           separate.
-        </p>
+        </p><Link className="btn" href="/admin/clients">View clients →</Link></div>
         {rows ? (
           <>
             <Analytics rows={rows} />

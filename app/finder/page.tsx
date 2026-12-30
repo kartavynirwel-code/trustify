@@ -1,17 +1,18 @@
-import { contact, types } from "@/lib/catalog";
-import Finder from "./Finder";
+import { metadataFor } from "@/lib/seo";
+import { Suspense } from "react";
+import { contact } from "@/lib/catalog";
+import Finder, { FinderFromUrl } from "./Finder";
 
-export const metadata = { title: "Cover finder | Trustify" };
-export default async function FinderPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ type?: string }>;
-}) {
-  const { type } = await searchParams;
+
+export const metadata = metadataFor("/finder");
+
+export default function FinderPage() {
   return (
     <section className="inner sunny finder-page">
       <div className="wrap">
-        <Finder initial={types.find((t) => t === type)} contact={contact()} />
+        <Suspense fallback={<Finder contact={contact()} />}>
+          <FinderFromUrl contact={contact()} />
+        </Suspense>
       </div>
     </section>
   );

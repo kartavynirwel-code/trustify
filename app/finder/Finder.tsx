@@ -1,4 +1,5 @@
 "use client";
+import { useSearchParams } from "next/navigation";
 
 import { useRef, useState } from "react";
 import Link from "next/link";
@@ -155,4 +156,10 @@ export default function Finder({
       </div>
     </div>
   );
+}
+
+export function FinderFromUrl({ contact }: { contact: string }) {
+  const value = useSearchParams().get("type");
+  const initial = types.find((t) => t === value);
+  return <Finder key={initial} initial={initial} contact={contact} />;
 }

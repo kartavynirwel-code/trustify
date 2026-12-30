@@ -1,12 +1,12 @@
+import { metadataFor } from "@/lib/seo";
+import { Suspense } from "react";
 import { CallButton } from "@/components/Callback";
-import Enquiry from "@/components/Enquiry";
+import Enquiry, { EnquiryFromUrl } from "@/components/Enquiry";
 import Page from "@/components/Page";
 import { contact } from "@/lib/catalog";
-export default async function Quote({
-  searchParams,
-}: {
-  searchParams: Promise<{ type?: string }>;
-}) {
+export const metadata = metadataFor("/quote");
+
+export default function Quote() {
   return (
     <Page
       description="Tell Rishab what you want to insure. You can review your request in WhatsApp before sending it."
@@ -15,7 +15,9 @@ export default async function Quote({
       label="Plan comparison"
       title="Request a quote"
     >
-      <Enquiry initial={(await searchParams).type || "Motor"} url={contact()} />
+      <Suspense fallback={<Enquiry initial="Motor" url={contact()} />}>
+        <EnquiryFromUrl url={contact()} />
+      </Suspense>
       <CallButton source="Quote" />
     </Page>
   );

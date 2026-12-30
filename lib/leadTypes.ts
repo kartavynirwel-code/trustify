@@ -3,6 +3,8 @@ export const interests = [...types, "Not sure yet"] as const;
 export const stages = [
   "New",
   "Contacted",
+  "Qualified",
+  "Quoted",
   "Follow-up",
   "Converted",
   "Closed",

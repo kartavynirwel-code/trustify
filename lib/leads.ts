@@ -38,7 +38,8 @@ export const editSchema = z.union([
       followup: z.union([z.iso.date(), z.literal("")]),
     })
     .strict()
-    .refine((v) => (v.stage === "Follow-up" ? !!v.followup : !v.followup)),
+    .refine((v) => v.stage === "Follow-up" ? !!v.followup :
+      ["Converted", "Closed"].includes(v.stage) ? !v.followup : true),
 ]);
 
 // Use the same schema for local SQLite and the hosted PostgreSQL database.

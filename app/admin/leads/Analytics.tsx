@@ -36,7 +36,7 @@ export default function Analytics({ rows }: { rows: Lead[] }) {
           Enquiries<strong>{total}</strong>
         </span>
         <span>
-          Converted<strong>{converted}</strong>
+          Won<strong>{converted}</strong>
         </span>
         <span>
           Conversion<strong>{rate === null ? "—" : rate + "%"}</strong>
@@ -44,7 +44,7 @@ export default function Analytics({ rows }: { rows: Lead[] }) {
       </div>
       <small>
         Based on requests received in the selected month and currently marked
-        Converted. Deleted records are excluded. The inbox below covers all
+        Won. Deleted records are excluded. The board below covers all
         months.
       </small>
     </section>
