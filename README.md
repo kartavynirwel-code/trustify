@@ -24,34 +24,31 @@ npm start
 
 Stop the dev server before starting the production server. The tests use mock responses and exercise Kolkata dates, cron authorization, consent, rate limiting, signed tokens, checkout signatures, paid orders, webhook verification and isolated delivery failures.
 
-## Try the demo
+## Owner dashboard and deployment
 
-- Visit /, /about, /services, /partners, /renew, /claims, /quote and /contact. Each service opens a short comparison guide. Its price request opens the matching category. Renewal and claims enquiries use separate WhatsApp drafts. The default public phone for Rishab Sareen is +91 93293 47029. Enquiries open a WhatsApp draft with the owner's public number. The visitor must send the draft themselves. If OWNER_WHATSAPP_NUMBER is absent or blank, public links use the default number above. A malformed override offers copyable text instead. This fallback never applies to automatic owner alerts. No enquiry is stored.
-- Sign in at /admin. Nine fictional policy records come through lib/customers.ts. The fixture dates move with the current Asia/Kolkata calendar day. Demo numbers deliberately cannot receive messages. Two policies are eight days away. One opted-in and one opted-out policy are seven days away.
-- Enter a price in rupees on an eligible card. Save & Send issues a seven-day link. The preview includes the customer message and a sample owner alert. Open the link to inspect the policy summary and press Pay to validate it. Without keys the preview stops before checkout. No payment is recorded.
-- Type a one-line announcement and confirm the recipient count. Each opted-in record gets an independent result. Success in demo means a preview only. In live messaging mode it means Meta accepted the request. Delivery is not tracked.
-- DEMO_MODE=true prevents outbound Cloud API messages, including owner notifications. Preview text is also logged server-side. Use fictional data only with demo logging. The authenticated dashboard calculates scheduled previews, and shows immediate send results during the current visit. It has no permanent log. A captured test payment generates its actual demo alert in server logs.
-- To exercise the scheduler locally with the generated environment, run
+For the full dashboard use PostgreSQL with verified TLS. A local SQLite-only demo supports the lead inbox only. Use a dedicated test database and synthetic records for rehearsals. Demo mode still writes records, permissions and device approvals.
 
-```sh
-node --env-file=.env.local -e 'fetch(process.env.NEXT_PUBLIC_SITE_URL+"/api/cron/reminders",{headers:{Authorization:"Bearer "+process.env.CRON_SECRET}}).then(r=>r.json()).then(console.log)'
-```
-
-Expect 9 checked, 3 attempted and 0 failed. The endpoint returns aggregate counts only. Each call scans every record. At eight days the owner receives a request to update the price. At seven days a consenting customer gets an expiry reminder. Repeated calls can repeat messages.
-
-## Vercel
-
-1. Import this folder as a private Git repository in Vercel with the Next.js preset, or deploy its root with the Vercel CLI. Keep the lockfile. Never commit .env.local.
-2. Add the variables in .env.example to the appropriate Vercel environment. Use separate generated secrets for production and previews. Set NEXT_PUBLIC_SITE_URL to the canonical HTTPS origin without a path. Set OWNER_NAME to Rishab Sareen and OWNER_WHATSAPP_NUMBER to his **public business** number in +91 format. Only the two NEXT_PUBLIC values are client build configuration. Changing either requires a rebuild. The business number is exposed by the visitor-initiated contact links.
-3. Deploy with DEMO_MODE=true first. Check admin login, messaging previews and test checkout. Vercel schedules the production GET /api/cron/reminders with the Bearer CRON_SECRET header. The vercel.json expression `30 4 * * *` means 04:30 UTC or 10:00 IST daily. Use a plan with adequate cron precision and monitor execution logs and failed counts.
-4. Add a Vercel Firewall rate-limit rule for POST /api/admin, especially when opening the site publicly. The app also limits login to five attempts per ten minutes per IP per running instance. Local development shares a single bucket. Sessions are signed, Secure, HttpOnly, SameSite=Strict and expire after eight hours. Rotate SESSION_SECRET to invalidate all sessions.
-5. Verify contact details, partner relationships, approved copy, customer permissions and applicable business disclosures with the owner before public launch. Never test real messaging against the rolling fixtures. Use fixed dates and controlled recipient numbers first.
+1. Use Node 24, run `npm ci` and run `npm run setup` once for a fresh local environment. Existing installations must add the missing entries from .env.example manually. Keep private values out of source control. Generate separate random secrets with `openssl rand -hex 32` for ADMIN_SETUP_CODE, SESSION_SECRET, PAYMENT_LINK_SECRET, CRON_SECRET and WHATSAPP_VERIFY_TOKEN. Set a unique ADMIN_PASSWORD of at least 12 characters.
+2. Set DATABASE_URL in a private setup shell. Run `npm run setup:leads` for a new lead table. Existing Trustify installations can keep their lead data. Run `npm run setup:office` before deploying the new app. This executes migrations/001_office.sql in a transaction, using the credentials in DATABASE_URL. Use a direct or session connection for migrations when available. Keep the trustify schema out of exposed API schemas. For the existing public lead table verify RLS and revoke public, anonymous and authenticated API role access before accepting personal data. Grant only the necessary schema usage, table operations and sequence access to the runtime database role. Take a backup before migration. Reverting app code does not require dropping tables.
+3. Use a separate database for each preview. Set the runtime connection, server secrets and NEXT_PUBLIC_SITE_URL to the exact site origin in the hosting environment. Start with DEMO_MODE=true. Run `npm test`, `npm run build` and `npm start`. Only use `TRUSTIFY_TEST_DB=isolated` on an empty disposable loopback test database with both migrations applied and an explicit DATABASE_URL. The integration test writes fictional records.
+4. Sign in at /admin using the password and the first-device setup code. Save the displayed one-time recovery code offline. It is never displayed again. Remove ADMIN_SETUP_CODE from the host after enrolment. Another browser must sign in, show its request code to the owner, receive approval in Access and sign in again. Verify the code out of band. Do not approve an unfamiliar device. Revocation blocks subsequent requests. Sessions last eight hours. Losing the device cookie requires approval again.
+5. The recovery screen requires the current recovery code and a new password. This revokes all devices, replaces the password and generates a new recovery code. After recovery the database password hash takes precedence over ADMIN_PASSWORD. Rotating SESSION_SECRET invalidates device tokens and active sessions. Keep a current recovery code available to regain access. Configure host rate limits on sign-in, callback and reference endpoints. Review account access and activity regularly.
+6. In Customers add a contact and record service and marketing permissions independently. Enter evidence with date and source. Add one or more policies. For renewals choose Renew and enter a later expiry. Verify that only the new cycle is due. Phone changes and policy edits cancel open quotes. Review pending payments first. Linked financial records prevent accidental deletion.
+7. In Import & export download the CSV template. Both CSV and .xlsx use the first sheet with identical headers. Use plain values, ISO dates, unique mobile numbers and unique insurer/policy pairs. Repeat the same customer details across policies. Review skipped rows. Existing contacts retain permissions. Export customer and policy rows to CSV and protect the downloaded file. In Campaigns review the selected audience and personalized sample before confirming. Maximum 500 recipients per batch. Imported permission must represent real consent. An inbound STOP suppresses service and marketing messages until the owner records renewed permission.
+8. For live UPI set BUSINESS_UPI_ID and BUSINESS_UPI_NAME to client-authorised details. In Policies choose Quote, enter INR, and issue a private seven-day link. Demo previews have no payable UPI link. Customers can submit a 12-digit reference. Pending requests remain reviewable after link expiry. Verify bank credit independently before approving. Rejected references require a fresh quote. Approval queues a receipt for customers with service consent. Policy issuance and renewal are separate actions. No automatic bank verification is performed.
+9. Configure the Meta credentials below, WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN. Register /api/whatsapp for GET verification and signed POST messages and delivery updates. Subscribe to messages for the configured phone number. Verify templates and provider permissions before setting DEMO_MODE=false. This activates both messaging and the live UPI workflow. Never switch a database containing test customers to live mode.
+10. The Vercel cron in vercel.json targets 10:00 IST daily. Set CRON_SECRET and verify a bearer-authenticated GET to /api/cron/reminders. Check 8-day owner, 7-day customer and optional 3-day customer cases and repeat the run to verify deduplication. Review Delivery, refresh after sends, and process remaining queued jobs manually if needed. A worker processes at most 500 jobs per invocation. Review Failed and Check provider results with Meta before any resend. Delivery status depends on signed provider callbacks. The history view shows the latest 500 messages and 100 activity events. Size the hosting plan and database for the actual workload.
+11. Before client handover validate the public domain, HTTPS, business details, payment destination, approved devices, controlled real-number messaging and a supervised payment. Obtain written acceptance and provide account access and setup instructions. Do not put credentials in the handover archive.
 
 ## WhatsApp Business Cloud API
 
 Use [Meta WhatsApp Manager](https://business.facebook.com/wa/manage/home/) to connect the sending business number. Set WHATSAPP_PHONE_NUMBER_ID to the numeric sender ID, WHATSAPP_ACCESS_TOKEN to a server-side token with whatsapp_business_messaging access and WHATSAPP_API_VERSION to the supported Graph version for your app, including the leading v. OWNER_WHATSAPP_NUMBER must be a separate reachable recipient. For Meta testing, verify all test recipients.
 
-Submit the following English (US) body-only positional templates with the exact names, sample values and wording below. The locale is en_US. Use the category Meta approves for each use case, including marketing consent for announcements. Approval must be obtained in the owner's account. Only after approval, replacing the fixtures and checking consent, set DEMO_MODE=false to enable actual messaging. This also requires the Razorpay test key pair for issuing quotes. Use a monitored inbox and promptly record STOP requests in the source of truth before further sends. The app does not process incoming WhatsApp replies.
+Submit the following English (US) body-only positional templates with the exact names, sample values and wording below. The locale is en_US. Use the category Meta approves for each use case, including marketing consent for announcements. Approval must be obtained in the owner's account. Use controlled test numbers before live rollout.
+
+### customer_receipt
+
+Hello {{1}}, Trustify confirms receipt of {{2}} for policy {{3}}. Reference: {{4}}. This receipt does not confirm policy issuance.
 
 ### owner_alert
 
@@ -89,7 +86,7 @@ Customer name, owner-entered announcement (in positional order).
 
 Trustify received a new {{1}} callback request. Preferred time (IST) is {{2}}. Review it at {{3}} in your dashboard.
 
-Use the insurance interest, preferred time and absolute /admin/leads URL. Only a newly inserted request triggers an owner alert. The message contains no visitor name or phone number. The visitor is never messaged automatically. In demo mode check the server log. For delivery, configure the approved template and WhatsApp credentials above. Delivery is best effort, with no retries. A failed notification leaves the request saved in the inbox.
+Use the insurance interest, preferred time and absolute /admin/leads URL. Only a newly inserted request triggers an owner alert. The message contains no visitor name or phone number. The visitor is never messaged automatically. In demo mode check Delivery for a preview result. For delivery, configure the approved template and WhatsApp credentials above. Delivery is best effort, with no retries. A failed notification leaves the request saved in the inbox.
 
 ### payment_received
 
@@ -99,15 +96,7 @@ Trustify received {{1}} from {{2}} for policy {{3}}. Payment ID: {{4}}.
 
 Formatted INR amount, customer name, policy number, Razorpay payment ID (in positional order).
 
-## Razorpay test checkout
-
-1. Use the owner's [Razorpay Dashboard](https://dashboard.razorpay.com/) in Test Mode. Create a test key pair. Set NEXT_PUBLIC_RAZORPAY_KEY_ID (rzp_test_...) and RAZORPAY_KEY_SECRET together. The project rejects live keys. Enable automatic payment capture. Test transactions simulate settlement and cannot move funds.
-2. Register the public HTTPS endpoint /api/webhook for payment.captured in Test Mode. Set an independent high-entropy RAZORPAY_WEBHOOK_SECRET in both places. Use an isolated test account for this deployment. Local testing of the webhook needs a public HTTPS tunnel. Redeploy or rebuild after changing the key ID.
-3. Keep DEMO_MODE=true to suppress WhatsApp while testing Razorpay. Issue a **new** quote after configuring keys. Validate success, dismissal, failed payment and a repeated attempt with the same link. Confirm the test order in the dashboard and check logs for the owner alert.
-4. On Save & Send the server validates ₹1–₹10,00,000 and converts the quoted value from the authenticated admin to integer paise. It checks the receipt, creates one order with the quote UUID as receipt and signs its ID, customer ID, quote UUID, amount, demo flag and expiry into the link. With no test keys, the demo issues a preview token only.
-5. /api/orders accepts only the token. It looks up the bound Razorpay order, reconciles the amount, receipt, currency and signed notes, and refuses an already-paid order. /api/verify checks the checkout HMAC against the signed order ID and payment ID. Only /api/webhook triggers the payment alert after checking the signature over the raw bytes and reconciling the captured payment against the paid order. Failed alerts return an error so Razorpay can retry.
-
-Treat the URL as a bearer credential. It is signed, not encrypted. Only share it privately. The checkout page exposes the name, insurer, policy category, final four policy characters and price to the holder. It sends no full customer record. Exclude payment URLs from analytics and redact them from infrastructure logs. Changing PAYMENT_LINK_SECRET invalidates existing links and prevents reconciliation of pending orders signed with the old key. Plan key rotation accordingly.
+The older Razorpay routes are retained for isolated test orders only. Leave Razorpay settings blank for the manual UPI workflow.
 
 ## Health tools and claims
 
@@ -122,28 +111,6 @@ Use Node 24 or Node 22.13+ for the local SQLite demo. For a local test, keep DEM
 1. Spend 20 focused seconds browsing Home, insurance services, health tools, Partners or About. A centred, dismissible callback form appears once per tab session. Hidden tabs, idle time after 45 seconds, open dialogs and focused form fields pause the counter. The timer lives in memory and a page reload resets the count. Session storage holds only the offer flag. Visitors can also request a call immediately from Home, a service detail page, Contact or Quote.
 2. Submitting requires a name, Indian mobile number and explicit permission for a callback. The server records the chosen insurance, time preference, entry point, consent wording and submission time. The service detail page suggests the current cover. An active request with the same phone and insurance type keeps its original details. Closing or converting it allows a fresh request.
 3. Sign in at /admin and open Lead pipeline (/admin/leads). Refresh to see new enquiries. Search by phone, cover or name. Open a lead card to call, change status, save notes, set a follow-up date or permanently delete an enquiry. The Due filter uses India dates. Refresh before retrying a stale edit. Monthly conversion uses the current status of retained requests grouped by creation month in India. The month selector affects only the report. Review the inbox regularly even if alerts are enabled.
-
-### Hosted setup before accepting leads
-
-1. Create a private PostgreSQL database, for example on Neon. Use a TLS connection trusted by Node. Keep the table inaccessible to public clients. If using Supabase, use a private schema outside the exposed Data API schemas and configure the database role's search path accordingly. Restrict the runtime role to the required table operations.
-2. Provide DATABASE_URL to a trusted setup shell through its environment or a private .env.local file. Use a role with table creation permission for this step. Run the following once per database. Repeating it is safe.
-
-```sh
-npm ci
-npm run setup:leads
-```
-
-3. Set the pooled runtime DATABASE_URL as a server secret alongside ADMIN_PASSWORD and SESSION_SECRET on the host. Set NEXT_PUBLIC_SITE_URL to the exact public origin and redeploy. Never prefix the database secret with NEXT_PUBLIC_. Use a separate database for previews. With a database configured, submissions persist even in demo messaging mode. Missing hosted storage returns an error with a direct contact option.
-4. Submit a synthetic request, check the inbox and delete the test entry. Configure host rate limits for POST /api/leads as the built-in throttle is per process. Set a retention period, remove expired contacts and keep medical or identity documents out of notes. The inbox currently loads the full list for small teams. Add server pagination before scaling.
-
-This database covers callback requests only. Policy fixtures, payment handling and scheduled reminders remain separate.
-
-## Adding durable storage for policies and payments
-
-- Keep the asynchronous customers(today) and customer(id) repository boundary in lib/customers.ts. Replace the fixture import there with a server-only pooled PostgreSQL adapter. Use one stable record per policy, fixed DATE values, E.164 telephone numbers, current opt-in state and a consent audit trail. Keep the admin checks and signed checkout boundary intact. Do not put private records in source control.
-- Add quotes with unique receipts, amounts in paise, order IDs, expiry and lifecycle state. Save the quote before sending. At present only the token and provider order carry the saved price. A new Save & Send creates a distinct quote. Older links stay valid until expiry and cannot be individually revoked. Add a transactional active-quote check before accepting payments.
-- Add a payment ledger with unique payment IDs and a transactional notification outbox. Deduplicate reminders by policy, expiry date and template. Retry delivery failures with backoff. The current webhook replay cache and login throttling are process-local and can reset or diverge across Vercel instances. Use shared atomic counters and durable deduplication before handling real customer traffic.
-- Turn the sample batch into paginated workers for large lists. Add inbound WhatsApp opt-out processing, notification history, access auditing, backups and retention controls. Test with synthetic data before migrating customers. Live payment support would require a separate reviewed change.
 
 ## Partner directory
 
@@ -198,8 +165,12 @@ When hosted storage is absent the form offers a prefilled WhatsApp draft. Visito
 
 Drag an enquiry between New lead, Contacted, Qualified, Quoted and Won, or use the Stage selector on a card. Use Closed for unsuccessful leads. The Show filter includes closed records. Active leads can have an optional follow-up date. Finishing a lead clears that date. Older Follow-up records display under Contacted and retain their due dates. Won uses the existing Converted database value, so no new migration is required.
 
-The signed-in Clients view at /admin/clients groups won records by normalized name and phone. Each profile shows other enquiries under the same identity, private notes and matching policies from the customer repository. Check the identity before discussing a policy. Marking a lead Won does not create a policy, record payment or grant marketing consent. Reopening or deleting the final win removes that profile. Policy data still uses fixtures until the customer repository is connected to a real policy store.
+The signed-in Clients view at /admin/clients groups won records by normalized name and phone. Each profile shows other enquiries under the same identity, private notes and matching policies from the customer repository. Check the identity before discussing a policy. Marking a lead Won does not create a policy, record payment or grant marketing consent. Reopening or deleting the final win removes that profile. Customers with policies also appear in the policy dashboard, independently of lead status.
 
 ## Search and domain launch
 
 After ownership and HTTPS are confirmed, connect trustify.org.in as the primary domain. Set NEXT_PUBLIC_SITE_URL=https://trustify.org.in and rebuild. Redirect alternate hosts to the primary domain while preserving paths and query strings. Check login, callback submission and any existing payment URLs after switching. Verify the domain in Google Search Console, submit https://trustify.org.in/sitemap.xml and inspect the homepage. Search metadata follows the configured HTTPS origin at build time. Private routes require their own authentication or signed links regardless of robots rules.
+
+### Pre-provisioned first login
+
+If the database owner provisioned a one-time setup hash, use the matching private code with your normal admin password under First device setup. The database clears the hash on enrolment. Store the new recovery code offline. Without a provisioned hash the first login requires ADMIN_SETUP_CODE. Preview-only payment links use a separate derived key if PAYMENT_LINK_SECRET is absent. Configure a dedicated payment secret before live use.

@@ -15,19 +15,24 @@ export const equal = (a: string, b: string) => {
 };
 export const mac = (data: string | Buffer, key: string) =>
   createHmac("sha256", key).update(data).digest("hex");
+function signingKey(key: string) {
+  if (
+    key === "PAYMENT_LINK_SECRET" &&
+    demo() &&
+    !process.env.PAYMENT_LINK_SECRET
+  ) {
+    return mac("trustify:preview-link:v1", required("SESSION_SECRET", 32));
+  }
+  return required(key, 32);
+}
 function sign(payload: object, key: string) {
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  return body + "." + mac(body, required(key, 32));
+  return body + "." + mac(body, signingKey(key));
 }
 function read(token: string, key: string) {
   if (token.length > 1024) return;
   const [body, sig, ...extra] = token.split(".");
-  if (
-    !body ||
-    !sig ||
-    extra.length ||
-    !equal(sig, mac(body, required(key, 32)))
-  )
+  if (!body || !sig || extra.length || !equal(sig, mac(body, signingKey(key))))
     return;
   try {
     const value = JSON.parse(Buffer.from(body, "base64url").toString());
@@ -36,7 +41,10 @@ function read(token: string, key: string) {
 }
 export const duration = 8 * 3600;
 export const session = () =>
-  sign({ kind: "admin", exp: Date.now() + duration * 1000 }, "SESSION_SECRET");
+  sign(
+    { kind: "admin", nonce: randomUUID(), exp: Date.now() + duration * 1000 },
+    "SESSION_SECRET",
+  );
 export const authenticated = (token?: string) =>
   !!token && read(token, "SESSION_SECRET")?.kind === "admin";
 const schema = z.object({

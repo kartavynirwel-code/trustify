@@ -1,32 +1,16 @@
-import { cookies } from "next/headers";
-import { authenticated, demo } from "@/lib/security";
-import { customers } from "@/lib/customers";
-import { daysLeft, istDate } from "@/lib/dates";
-import { preview, reminder } from "@/lib/messages";
+import { owner } from "@/lib/access";
+import { demo } from "@/lib/security";
+import { dashboard } from "@/lib/office";
+import Office from "./Office";
+import "./office.css";
 import Admin from "./Admin";
 import { Highlight } from "@/components/Page";
 import { ShieldCheck } from "lucide-react";
 export const metadata = { robots: { index: false, follow: false } };
 export default async function Dashboard() {
-  const logged = authenticated((await cookies()).get("trustify")?.value);
-  const today = istDate();
-  const rows = logged
-    ? (await customers(today))
-        .map((c) => {
-          const m = reminder(c, today);
-          return {
-            ...c,
-            days: daysLeft(c.expiryDate, today),
-            preview:
-              demo() && m
-                ? (m.owner ? "Owner · " : "Customer · ") + preview(m)
-                : "",
-          };
-        })
-        .sort((a, b) => a.days - b.days)
-    : null;
+  const logged = await owner();
   const mode = demo() ? "Demo mode" : "Owner access";
-  if (!rows)
+  if (!logged)
     return (
       <section className="owner-entry sunny">
         <div className="wrap owner-grid">
@@ -43,7 +27,7 @@ export default async function Dashboard() {
             </p>
             <img src="/cover/quote.webp" alt="" className="owner-art" />
           </div>
-          <Admin rows={null} />
+          <Admin />
         </div>
       </section>
     );
@@ -56,12 +40,25 @@ export default async function Dashboard() {
             Trustify admin · {mode}
           </div>
           <h1>
-            Policy <Highlight>renewals</Highlight>
+            Policy <Highlight>dashboard</Highlight>
           </h1>
         </div>
       </div>
       <div className="wrap board-content">
-        <Admin rows={rows} />
+        {logged === "local" ? (
+          <div className="glass panel">
+            <h2>Local preview</h2>
+            <a className="btn" href="/admin/leads">
+              Lead pipeline
+            </a>
+            <p>
+              Connect PostgreSQL and run setup:office for policies, payments and
+              device management.
+            </p>
+          </div>
+        ) : (
+          <Office data={await dashboard(logged)} />
+        )}
       </div>
     </section>
   );

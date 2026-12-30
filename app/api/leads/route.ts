@@ -1,8 +1,10 @@
 import { contact } from "@/lib/catalog";
+import { demo } from "@/lib/security";
 import { notifyOwner } from "@/lib/messages";
-import { cookies } from "next/headers";
-import { allowed, authenticated, body, fail, json } from "@/lib/security";
+import { audit, owner } from "@/lib/access";
+import { allowed, body, fail, json } from "@/lib/security";
 import {
+  database,
   requestSchema,
   editSchema,
   bookingConfigured,
@@ -31,9 +33,13 @@ export async function POST(req: Request) {
       );
     const id = await addLead(input);
     if (id)
-      await notifyOwner(id, input.interest, input.preferred).catch(() =>
-        console.error("Callback alert failed"),
-      );
+      await notifyOwner(id, input.interest, input.preferred)
+        .then(async (result) => {
+          if (process.env.DATABASE_URL)
+            await database()`insert into trustify.delivery(key,recipient,template,status,demo,provider)
+         values(${"callback:" + id},'Owner','callback_received',${result.ok ? (demo() ? "Preview" : "Accepted") : "Failed"},${demo()},${"provider" in result ? result.provider : null}) on conflict do nothing`;
+        })
+        .catch(() => console.error("Callback alert failed"));
     return json({ ok: true });
   } catch (err) {
     const code = String((err as { code?: string })?.code ?? "");
@@ -56,12 +62,15 @@ export async function POST(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
-    if (!authenticated((await cookies()).get("trustify")?.value))
-      return fail("Please sign in again.", 401);
+    const device = await owner();
+    if (!device) return fail("Please sign in again.", 401);
     const input = await body(req, editSchema);
     if (!input) return fail("Check the status, date and notes.");
     if (!(await editLead(input)))
       return fail("This request changed. Refresh and try again.", 409);
+    await audit(device, "Lead " + input.action, input.id).catch(() =>
+      console.error("Lead activity unavailable"),
+    );
     return json({ ok: true });
   } catch (error) {
     if (

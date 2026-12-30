@@ -56,7 +56,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS one_open_request ON trustify_leads(phone,inter
 CREATE INDEX IF NOT EXISTS lead_created ON trustify_leads(created);`;
 
 let pool: ReturnType<typeof postgres> | undefined;
-function database() {
+export function database() {
   const url = process.env.DATABASE_URL?.trim();
   if (!url) throw Error("Missing database connection");
   return (pool ??= postgres(url, {

@@ -1,0 +1,269 @@
+.office {
+  color: #12354b;
+  font-size: 15px;
+  line-height: 1.55;
+  --edge: #dce7e6;
+}
+.tf-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.office button,
+.tf-top a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--edge);
+  background: white;
+  color: #076a5a;
+  font-weight: 700;
+  padding: 9px 15px;
+  border-radius: 28px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.office button:hover,
+.tf-top a:hover {
+  background: #e2f5ef;
+}
+.office button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.office button.solid,
+.tf-tabs button[aria-pressed="true"] {
+  background: #006a59;
+  color: white;
+}
+.office .tf-stats button {
+  display: block;
+  text-align: left;
+  background: white;
+  border-radius: 17px;
+  padding: 20px;
+  color: #325669;
+  box-shadow: 0 4px 16px #102e4107;
+}
+.tf-stats svg {
+  float: right;
+  color: #047461;
+}
+.tf-stats strong {
+  display: block;
+  font-size: 32px;
+  color: #0d3046;
+  line-height: 1.25;
+  margin-top: 6px;
+}
+.tf-top,
+.tf-actions,
+.tf-top > div,
+.tf-row,
+.tf-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.tf-row,
+.tf-top {
+  justify-content: space-between;
+}
+.tf-top {
+  margin: 20px 0;
+}
+.tf-box,
+.office dialog {
+  background: #fff;
+  min-width: 0;
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  box-shadow: 0 10px 35px #16324806;
+}
+.tf-tabs {
+  padding: 17px;
+  border-bottom: 1px solid var(--edge);
+  gap: 4px;
+}
+.tf-tabs button {
+  border-color: transparent;
+}
+.tf-pad {
+  padding: clamp(15px, 3vw, 32px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.office article {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr;
+  gap: 12px;
+  align-items: center;
+  border-top: 1px solid var(--edge);
+  padding: 16px 0 0;
+  overflow-wrap: anywhere;
+}
+.office article .tf-actions {
+  justify-content: flex-end;
+}
+.office h2 {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.office small,
+.office p {
+  color: #4c6576;
+  display: block;
+  margin: 0;
+}
+.office small {
+  font-size: 13px;
+  margin-top: 3px;
+}
+.tf-tag,
+.tf-note,
+.tf-toast,
+.tf-empty {
+  background: #edf8f4;
+  border-radius: 12px;
+  padding: 14px;
+  color: #075d54;
+  overflow-wrap: anywhere;
+}
+.tf-tag {
+  display: inline-block;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 5px 11px;
+}
+.tf-tag.amber {
+  background: #fff4d2;
+  color: #7b5100;
+}
+.office .tf-empty {
+  text-align: center;
+  padding: 40px 16px;
+  background: #f6f9fa;
+}
+.office label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.office input:not([type="checkbox"]),
+.office textarea,
+.office select {
+  border: 1px solid #c8d8d8;
+  background: #fff;
+  color: #0c3149;
+  border-radius: 10px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px 12px;
+  font-size: 16px;
+  font-weight: 400;
+}
+.office .tf-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+}
+.office input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #006e5c;
+}
+.tf-scroll {
+  max-height: 365px;
+  overflow: auto;
+}
+.tf-scroll label,
+.tf-scroll article {
+  padding: 10px 0;
+}
+.tf-search {
+  position: relative;
+  flex: 1 1 280px;
+}
+.office .tf-search input {
+  width: 100%;
+  padding-left: 40px;
+}
+.tf-search svg {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+}
+.office dialog {
+  margin: auto;
+  width: min(530px, 95vw);
+  max-height: 90dvh;
+  color: inherit;
+}
+.office dialog::backdrop {
+  background: #0b2b42a6;
+  backdrop-filter: blur(4px);
+}
+.office [role="alert"],
+.office .danger {
+  color: #9f3420;
+}
+.office .tf-toast {
+  position: sticky;
+  top: 90px;
+  z-index: 3;
+  box-shadow: 0 6px 12px #102e4112;
+}
+@media (max-width: 800px) {
+  .tf-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .office .tf-stats button {
+    padding: 12px;
+    font-size: 13px;
+  }
+  .tf-stats strong {
+    font-size: 26px;
+  }
+  .office article {
+    grid-template-columns: 1fr;
+  }
+  .office article .tf-actions {
+    justify-content: flex-start;
+  }
+  .tf-tabs {
+    padding: 10px;
+  }
+  .tf-tabs button {
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+  .tf-top {
+    gap: 8px;
+  }
+  .tf-top a {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .office .tf-check {
+    align-items: flex-start;
+  }
+  .tf-stats svg {
+    display: none;
+  }
+}
+.office summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.office details[open] summary {
+  margin-bottom: 10px;
+}
+.office details article {
+  padding: 12px 0;
+}

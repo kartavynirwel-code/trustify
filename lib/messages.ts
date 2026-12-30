@@ -13,11 +13,13 @@ export const templates = {
     "Hello {{1}}, your renewal quote for policy {{2}} is {{3}}. Pay here: {{4}} within seven days.",
   general_announcement:
     "Hello {{1}}, a message from Trustify: {{2}}. Reply STOP to opt out.",
+  customer_receipt:
+    "Hello {{1}}, Trustify confirms receipt of {{2}} for policy {{3}}. Reference: {{4}}. This receipt does not confirm policy issuance.",
   payment_received:
     "Trustify received {{1}} from {{2}} for policy {{3}}. Payment ID: {{4}}.",
 };
 type Name = keyof typeof templates;
-type Message = { name: Name; args: string[]; owner: boolean };
+export type Message = { name: Name; args: string[]; owner: boolean };
 export function reminder(c: Customer, today: string): Message | undefined {
   const days = daysLeft(c.expiryDate, today);
   if (days === 8)
@@ -31,7 +33,7 @@ export function reminder(c: Customer, today: string): Message | undefined {
         origin() + "/admin",
       ],
     };
-  if (days === 7 && c.whatsappOptIn)
+  if ((days === 7 || (days === 3 && c.followup)) && c.whatsappOptIn)
     return {
       owner: false,
       name: "expiry_reminder",
@@ -63,7 +65,7 @@ export function notifyOwner(id: string, interest: string, preferred: string) {
 export function send(c: Customer, m: Message) {
   return deliver(c, m);
 }
-async function deliver(
+export async function deliver(
   c: Pick<Customer, "id"> & Partial<Pick<Customer, "phone" | "whatsappOptIn">>,
   m: Message,
 ) {
@@ -72,7 +74,7 @@ async function deliver(
     return { ...base, ok: false, status: "Opted out" };
   if (demo()) {
     const text = preview(m);
-    console.info("[DEMO]", m.name, text);
+    console.info("[DEMO]", m.name);
     return { ...base, ok: true, status: "Preview only", preview: text };
   }
   try {
@@ -113,8 +115,9 @@ async function deliver(
         }),
       },
     );
-    if (!res.ok || !(await res.json()).messages?.[0]?.id) throw Error();
-    return { ...base, ok: true, status: "Accepted by WhatsApp" };
+    const provider = (await res.json()).messages?.[0]?.id;
+    if (!res.ok || typeof provider !== "string") throw Error();
+    return { ...base, ok: true, provider, status: "Accepted by WhatsApp" };
   } catch {
     console.error("WhatsApp failed", base);
     return {

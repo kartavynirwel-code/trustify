@@ -18,6 +18,9 @@ import { POST as webhook } from "@/app/api/webhook/route";
 import { GET as cron } from "@/app/api/cron/reminders/route";
 const origin = "http://localhost:3000";
 Object.assign(process.env, {
+  DATABASE_URL: "",
+  VERCEL: "",
+  NETLIFY: "",
   NEXT_PUBLIC_SITE_URL: origin,
   CRON_SECRET: "demo",
   DEMO_MODE: "true",
@@ -137,18 +140,16 @@ test("a rejected message does not stop the next recipient", async (t) => {
         : Response.json({ messages: [{ id: "mock" }] }),
     );
     const results = await Promise.all(
-      all
-        .slice(0, 2)
-        .map((c) =>
-          send(
-            { ...c, phone: "+919999999999" },
-            {
-              owner: false,
-              name: "general_announcement",
-              args: [c.name, "Test"],
-            },
-          ),
+      all.slice(0, 2).map((c) =>
+        send(
+          { ...c, phone: "+919999999999" },
+          {
+            owner: false,
+            name: "general_announcement",
+            args: [c.name, "Test"],
+          },
         ),
+      ),
     );
     assert.deepEqual(
       results.map((r) => r.ok),

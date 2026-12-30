@@ -6,7 +6,7 @@ const template = readFileSync(
   "utf8",
 );
 const config = template.replace(
-  /^(ADMIN_PASSWORD|SESSION_SECRET|PAYMENT_LINK_SECRET|CRON_SECRET)=$/gm,
+  /^(ADMIN_PASSWORD|ADMIN_SETUP_CODE|SESSION_SECRET|PAYMENT_LINK_SECRET|CRON_SECRET)=$/gm,
   (_, key) => key + "=" + randomBytes(32).toString("hex"),
 );
 try {
