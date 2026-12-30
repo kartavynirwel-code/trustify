@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { authenticated } from "@/lib/security";
-import { listLeads } from "@/lib/leads";
+import { loadAdminLeads } from "@/lib/leads";
 import Inbox from "./Inbox";
 
 export const metadata = {
@@ -15,7 +15,7 @@ export const metadata = {
 export default async function Leads() {
   if (!authenticated((await cookies()).get("trustify")?.value))
     redirect("/admin");
-  const rows = await listLeads().catch(() => null);
+  const { rows, warning } = await loadAdminLeads();
   return (
     <section className="owner-board">
       <div className="sunny">
@@ -40,8 +40,7 @@ export default async function Leads() {
           </>
         ) : (
           <p role="alert">
-            Lead storage is unavailable. Check DATABASE_URL and run the lead
-            setup script before accepting requests.
+            Lead storage is unavailable. {warning}
           </p>
         )}
       </div>

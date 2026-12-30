@@ -1,3 +1,4 @@
+import { storageIssue } from "./leadStorage";
 import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import postgres from "postgres";
@@ -55,7 +56,7 @@ CREATE INDEX IF NOT EXISTS lead_created ON trustify_leads(created);`;
 
 let pool: ReturnType<typeof postgres> | undefined;
 function database() {
-  const url = process.env.DATABASE_URL;
+  const url = process.env.DATABASE_URL?.trim();
   if (!url) throw Error("Missing database connection");
   return (pool ??= postgres(url, {
     max: 2,
@@ -128,6 +129,17 @@ export function listLeads() {
     "SELECT id,name,phone,interest,preferred,source,created,stage,followup,notes,revision FROM trustify_leads ORDER BY created DESC",
   );
 }
+
+export async function loadAdminLeads() {
+  try {
+    return { rows: await listLeads(), warning: null };
+  } catch (error) {
+    const warning = storageIssue(error);
+    console.error("Trustify lead storage", warning);
+    return { rows: null, warning };
+  }
+}
+
 export async function editLead(v: z.infer<typeof editSchema>) {
   if (v.action === "delete")
     return (

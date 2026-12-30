@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { Highlight } from "@/components/Page";
 import { authenticated } from "@/lib/security";
 import { customers } from "@/lib/customers";
-import { listLeads } from "@/lib/leads";
+import { loadAdminLeads } from "@/lib/leads";
 import { clientProfiles } from "@/lib/pipeline";
 import Clients from "./Clients";
 
@@ -19,7 +19,7 @@ export default async function ClientsPage({searchParams}: {
 }) {
   if (!authenticated((await cookies()).get("trustify")?.value)) redirect("/admin");
   const { id } = await searchParams;
-  const rows = await listLeads().catch(() => null);
+  const { rows, warning } = await loadAdminLeads();
   const profiles = rows && clientProfiles(rows, await customers());
   return <section className="owner-board">
     <div className="sunny">
@@ -29,7 +29,7 @@ export default async function ClientsPage({searchParams}: {
       </div>
     </div>
     <div className="wrap board-content">
-      {!profiles ? <p role="alert">Client records are unavailable. Check the lead database connection.</p> :
+      {!profiles ? <p role="alert">Client records are unavailable. {warning}</p> :
         !profiles.length ? <div className="crm-line"><p>Mark a lead as Won to see their client profile here.</p><Link href="/admin/leads" className="btn">Open pipeline</Link></div> :
         <Clients key={id} profiles={profiles} initial={id}/>}
     </div>
