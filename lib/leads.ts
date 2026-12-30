@@ -1,3 +1,4 @@
+import { databaseTls } from "./databaseTls";
 import { storageIssue } from "./leadStorage";
 import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
@@ -63,7 +64,7 @@ function database() {
     prepare: false,
     idle_timeout: 15,
     connect_timeout: 8,
-    ssl: "verify-full",
+    ssl: databaseTls(url),
   }));
 }
 export async function migrate() {
